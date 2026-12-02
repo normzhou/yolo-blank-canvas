@@ -373,15 +373,16 @@
         "v0.57.0": "9237b0ecc6f16e3349a8a03b7fbf8b1966e0d801",
         "v0.58.0": "328ea156f9d9f0fc30665879843f55d588529f64",
         "v0.59.0": "38a62564d94ff3ade9c2acae01b8537d4163dd7c",
-        "v0.60.0": "a7278bc0bad32b70ff5910321ba9373ae50aecde"
+        "v0.60.0": "a7278bc0bad32b70ff5910321ba9373ae50aecde",
+        "v0.61.0": "c72b17deba2a6005ae619ebb4e5ecf956c018fe7"
       },
       "published": {
-        "tag": "v0.61.0",
-        "commit": "c72b17deba2a6005ae619ebb4e5ecf956c018fe7",
-        "source_commit": "86dd67d7bcebdd2316cfe116bb92d5a862f732d0",
-        "published_at": "2026-11-25T06:07:32Z",
-        "acceptance": ".yolo/reports/releases-observed-2026-11-25-v0610.json",
-        "note": "Minor Micro Kart portrait play, full-screen touch steering, slim rail, portal stuck-portrait fix & space-fighter edge indicators release (#442, PR #443; @yolo-arcade/game-micro-kart@2.11.0). Removes mobile landscape nag, widens Steering Band and allows touching anywhere on screen outside controls to steer via absolute X, slims vertical progress rail to portrait + place + lap only, fixes ref-callback race causing stuck portraits across portals, and pins off-screen same-track rivals to the screen edge at 60/120fps with 360-degree orbital arrows and meter counts; closed-loop visual audit + 52/52 E2E + 11/11 standalone v0.61.0 e2e:verify-release and deployed live to https://demo.yolo-dev.ai (Version ID: 74be6d7e-a007-4f04-9cc8-48920ddc43b7)."
+        "tag": "v0.61.1",
+        "commit": "abc6b932984699cb3082f59024814c45d1361633",
+        "source_commit": "b03e9aaf9ea54e3873f3735576baefb6ada6cc2f",
+        "published_at": "2026-12-02T05:24:11Z",
+        "acceptance": ".yolo/reports/releases-observed-2026-12-02-v0611.json",
+        "note": "Patch Micro Kart online seat/character & WS rotation fix release (#444, PR #445; @yolo-arcade/game-micro-kart@2.11.1). Preserves player seat across Cloudflare's 60s gateway code-1000 WS rotations (4s grace window on abnormal close), predicts only localHumanSlot while dead-reckoning the other 7 karts between 20Hz server snapshots, cleanly resets raceRef out of online-8p on exit, uses confirmed POST for lobby character selection, and fixes sourceWs typo in Cloudflare DO spectator handling; 201/201 unit tests + 52/52 E2E + 11/11 standalone v0.61.1 e2e:verify-release and deployed live to https://demo.yolo-dev.ai (Version ID: 9b812b1d-b6c6-43f1-ba13-a898650cbd23)."
       },
       "tags_without_a_published_release": {
         "v0.3.0": "Superseded by v0.3.1. Verified as an installable artifact; never published. Deleting the tag is reserved, so it stands."
@@ -515,7 +516,8 @@
         ".yolo/reports/releases-observed-2026-11-24-v0580.json",
         ".yolo/reports/releases-observed-2026-11-24-v0590.json",
         ".yolo/reports/releases-observed-2026-11-24-v0600.json",
-        ".yolo/reports/releases-observed-2026-11-25-v0610.json"
+        ".yolo/reports/releases-observed-2026-11-25-v0610.json",
+        ".yolo/reports/releases-observed-2026-12-02-v0611.json"
       ]
     }
   },

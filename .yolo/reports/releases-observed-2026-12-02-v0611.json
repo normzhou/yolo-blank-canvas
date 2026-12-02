@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "kind": "release-observation",
+  "status": "published-and-acceptance-passed",
+  "target": "normzhou/yolo-blank-canvas",
+  "date": "2026-12-02",
+  "observed_at": "2026-12-02",
+  "protocol": {
+    "revision": "f9ceb59e5bb6c5e38b01208ef68903b0ffc53664",
+    "sha256": "330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1"
+  },
+  "outcome": "#444",
+  "releases": [
+    {
+      "tag": "v0.61.1",
+      "commit": "abc6b932984699cb3082f59024814c45d1361633"
+    }
+  ],
+  "release": {
+    "tag": "v0.61.1",
+    "commit": "abc6b932984699cb3082f59024814c45d1361633",
+    "source_commit": "b03e9aaf9ea54e3873f3735576baefb6ada6cc2f",
+    "assets_commit": "c8afe0b08098e8cd9ef603f806f89361804d8976",
+    "native_version": "0.61.1",
+    "native_version_source": "package.json#version",
+    "is_draft": false,
+    "is_prerelease": false,
+    "published_at": "2026-12-02T05:24:11Z",
+    "url": "https://github.com/normzhou/yolo-blank-canvas/releases/tag/v0.61.1",
+    "pull_request": "https://github.com/normzhou/yolo-blank-canvas/pull/445"
+  },
+  "build_identity": {
+    "server_build_id": "b03e9aaf9ea54e3873f3735576baefb6ada6cc2f",
+    "client_build_id": "b03e9aaf9ea54e3873f3735576baefb6ada6cc2f",
+    "matches_source_commit": true
+  },
+  "acceptance": {
+    "checks": {
+      "npm_test": "31 files, 201 tests passed (including new WS grace reconnect & CPU fallback test in test/kart-online-room.test.ts)",
+      "tsc": "npx tsc --noEmit — clean",
+      "e2e": "npm run e2e — 52 passed (1.3m, asserting P2 picking Hana in 8P lobby controls Hana after Go! at >80 km/h)",
+      "e2e_live": "npm run e2e:live — 5 passed (13.3s, read-only)",
+      "standalone_verify_release": "git archive v0.61.1 extracted to an empty temporary directory + node server/cli.js --no-open --port 4509 + npm run e2e:verify-release — 11 passed (21.6s)",
+      "ci": "GitHub Actions CI/Test and type check green (27s)"
+    },
+    "live_deployment": {
+      "worker": "yolo-demo-app",
+      "version_id": "9b812b1d-b6c6-43f1-ba13-a898650cbd23",
+      "origin": "https://demo.yolo-dev.ai",
+      "observed_version": "v0.61.1",
+      "observed_build_id": "b03e9aaf9ea54e3873f3735576baefb6ada6cc2f",
+      "game_manifest": {
+        "starlight-burst": {
+          "version": "2.3.0",
+          "entry": "/games/starlight-burst-DWrN4KQg.js",
+          "hash": "aeef78e39f244e4ae8f6911ef10f927408bacd540162ae1c56b3271cbf7f3415",
+          "sizeBytes": 87227
+        },
+        "prism-stack": {
+          "version": "2.2.0",
+          "entry": "/games/prism-stack-CZdP-zbW.js",
+          "hash": "81c04f6c7f76a0f6bd18eab04fd0707485a8da447f7ea69d78d371458b414154",
+          "sizeBytes": 37768
+        },
+        "micro-kart": {
+          "version": "2.11.1",
+          "entry": "/games/micro-kart-CB8Y56-q.js",
+          "hash": "371cd2d48d09b8307dee1b163dfe7a84e481c55b17c0bbd0f6a3d785a10ea386",
+          "sizeBytes": 180070
+        }
+      }
+    }
+  },
+  "what_this_release_delivers": [
+    "Fixes 8P Online Micro Kart (@yolo-arcade/game-micro-kart@2.11.1) wrong controlled character and frozen picked kart: preserves player seats across Cloudflare 60s gateway WS code-1000 rotations with a 4s abnormal-close reconnect grace window, predicts only the local human slot while dead-reckoning the other 7 karts between 20Hz server snapshots, resets cleanly out of online-8p upon exit, uses confirmed POST for lobby character selection, and fixes the sourceWs typo in Cloudflare DO spectator handling."
+  ],
+  "limits": [
+    "Read-only release verification checks do not submit a live issue to GitHub."
+  ],
+  "watermark": "agent-recorded under the L1 grant in .yolo/governance/AUTHORITY.md; outcome #444"
+}
