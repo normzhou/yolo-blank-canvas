@@ -1880,6 +1880,7 @@ function createKartOnlineRoomManager({ now = () => Date.now() } = {}) {
     const member = room.players.get(playerId);
     if (!member) return false;
     member.lastSeenAt = now();
+    member.disconnectedUntil = null;
     const steerAnalog = typeof input.steerAnalog === "number" && Number.isFinite(input.steerAnalog) ? Math.max(-1, Math.min(1, input.steerAnalog)) : void 0;
     room.inputsBySlot[member.slot] = {
       left: Boolean(input.left),
@@ -1893,9 +1894,19 @@ function createKartOnlineRoomManager({ now = () => Date.now() } = {}) {
     if (!room) return;
     const t = now();
     const m = room.players.get(playerId);
-    if (m) m.lastSeenAt = t;
+    if (m) {
+      m.lastSeenAt = t;
+      m.disconnectedUntil = null;
+    }
     const s = room.spectators.get(playerId);
     if (s) s.lastSeenAt = t;
+  }
+  function markDisconnected(playerId, graceMs = 4e3) {
+    if (!room) return false;
+    const m = room.players.get(playerId);
+    if (!m) return false;
+    m.disconnectedUntil = now() + Math.max(0, graceMs);
+    return true;
   }
   function leave(playerId) {
     if (!room) return { changed: false, convertedSlot: null, closed: null };
@@ -1964,7 +1975,8 @@ function createKartOnlineRoomManager({ now = () => Date.now() } = {}) {
       return { autoStarted: false, closed: null, convertedSlots, changed };
     }
     for (const member of [...room.players.values()]) {
-      if (t - member.lastSeenAt > KART_PLAYER_DISCONNECT_MS) {
+      const graceExpired = typeof member.disconnectedUntil === "number" && t >= member.disconnectedUntil;
+      if (graceExpired || t - member.lastSeenAt > KART_PLAYER_DISCONNECT_MS) {
         room.players.delete(member.id);
         delete room.inputsBySlot[member.slot];
         if (room.race && convertKartToCpu(room.race, member.slot)) {
@@ -1972,6 +1984,9 @@ function createKartOnlineRoomManager({ now = () => Date.now() } = {}) {
         }
         changed = true;
       }
+    }
+    if (convertedSlots.length > 0 && room.race) {
+      room.lastSnapshot = serializeAuthoritativeRaceSnapshot(room.race, room.serverTick);
     }
     for (const spec of [...room.spectators.values()]) {
       if (t - spec.lastSeenAt > KART_PLAYER_DISCONNECT_MS * 2) {
@@ -2083,6 +2098,7 @@ function createKartOnlineRoomManager({ now = () => Date.now() } = {}) {
     startRace,
     setInput,
     touch,
+    markDisconnected,
     leave,
     checkTimers,
     tickSimulation,

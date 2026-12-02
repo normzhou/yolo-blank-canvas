@@ -144,4 +144,31 @@ describe('8-Player Server-Authoritative Online Micro Kart Room Manager (#438)', 
     expect(mgr.hasActiveRoom()).toBe(false);
     expect(mgr.isSimActive()).toBe(false);
   });
+
+  it('preserves player slot & picked character across transient WS reconnects within 4s grace, then converts to CPU if truly gone (#444)', () => {
+    let t = 900_000;
+    const mgr = createKartOnlineRoomManager({ now: () => t });
+    mgr.createLobby('h1', 'Alice', { character: 'fox' }, ['p2']);
+    mgr.joinRoom('p2', 'Bob', 'hana');
+    mgr.selectCharacter('p2', 'dog');
+    mgr.startRace('h1');
+
+    // Transient WS drop -> markDisconnected(4000ms); client reconnects 500ms later via touch()
+    mgr.markDisconnected('p2', 4_000);
+    t += 500;
+    mgr.touch('p2');
+    const midCheck = mgr.checkTimers(new Set(['h1', 'p2']));
+    expect(midCheck.convertedSlots).toEqual([]);
+    const p2View = mgr.getPublicRoomView('p2')!;
+    expect(p2View.myRole).toBe('player');
+    expect(p2View.mySlot).toBe(1);
+    expect(p2View.players.find((p) => p.id === 'p2')?.character).toBe('dog');
+
+    // Genuine tab close -> no reconnect for 4.5s -> slot 1 converts cleanly to CPU!
+    mgr.markDisconnected('p2', 4_000);
+    t += 4_500;
+    const expired = mgr.checkTimers(new Set(['h1']));
+    expect(expired.convertedSlots).toEqual([1]);
+    expect(mgr.getLastSnapshot()!.k[1]!.h).toBe(0);
+  });
 });

@@ -1012,14 +1012,10 @@ export function createNetplayHub({ now = () => Date.now() } = {}) {
               (m) => m.clientId === closedMeta.clientId,
             );
             if (!stillConnected) {
-              const kartRes = kartRooms.leave(closedMeta.clientId);
-              if (kartRes.changed) {
-                ensureKartLoops();
-                const latest = kartRooms.getLastSnapshot();
-                if (latest) broadcastKartState(latest);
-              }
+              kartRooms.markDisconnected(closedMeta.clientId, 4_000);
+              ensureKartLoops();
               const p = players.get(closedMeta.clientId);
-              if (p && p.status === 'idle' && !p.roomId) {
+              if (p && p.status === 'idle' && !p.roomId && !kartRooms.getRoomMemberIds().has(closedMeta.clientId)) {
                 players.delete(closedMeta.clientId);
               }
               broadcastSnapshots();

@@ -17,7 +17,7 @@ test('Micro Kart renders via static-VBO WebGL2 by default, supports Starlight Bu
     const card = page.getByTestId('deck-slide-card');
     await page.getByTestId('carousel-dot-micro-kart').click();
     await expect(card).toHaveAttribute('data-slide-id', 'micro-kart');
-    await expect(card).toHaveAttribute('data-game-version', '2.11.0');
+    await expect(card).toHaveAttribute('data-game-version', '2.11.1');
     await expect(page.locator('.deck-slide-title')).toHaveText('Micro Kart');
 
     await page.getByRole('button', { name: 'Play Micro Kart', exact: true }).click();
@@ -163,11 +163,14 @@ test('Micro Kart 8P Server-Authoritative Online: waiting lobby, greyed-out uniqu
     await expect(pageB.getByTestId('kart-online-toast')).toBeVisible({ timeout: 6000 });
     await expect(pageC.getByTestId('kart-online-toast')).toBeVisible({ timeout: 6000 });
 
-    // 3. Player B clicks Join -> opens waiting room with Ren ('fox') GREYED OUT / disabled!
+    // 3. Player B clicks Join -> opens waiting room with Ren ('fox') GREYED OUT, then picks Hana ('hana')! (#444)
     await pageB.getByTestId('kart-toast-join').click();
     await expect(pageB).toHaveURL(/\?app=micro-kart/);
     await expect(pageB.getByTestId('kart-online-waiting')).toBeVisible({ timeout: 6000 });
     await expect(pageB.getByTestId('kart-lobby-driver-fox')).toBeDisabled();
+    await pageB.getByTestId('kart-lobby-driver-hana').click();
+    await expect(pageB.getByTestId('kart-lobby-driver-hana')).toHaveAttribute('aria-pressed', 'true');
+    await expect(pageA.getByTestId('kart-lobby-driver-hana')).toBeDisabled({ timeout: 6000 });
 
     // 4. Host's Go! button unlocks (2 Racers) -> Host clicks Go! -> authoritative 8P race starts!
     await expect(pageA.getByTestId('kart-lobby-go-btn')).toBeEnabled({ timeout: 6000 });
@@ -181,6 +184,15 @@ test('Micro Kart 8P Server-Authoritative Online: waiting lobby, greyed-out uniqu
     });
     await expect(pageA.getByTestId('kart-online-waiting')).toHaveCount(0);
     await expect(pageB.getByTestId('kart-online-waiting')).toHaveCount(0);
+    // Player A controls Ren and Player B controls Hana (their exact picked character, moving actively!) (#444)
+    await expect(pageA.getByTestId('kart-p1-driver')).toHaveText('Ren');
+    await expect(pageB.getByTestId('kart-p1-driver')).toHaveText('Hana');
+    await expect(pageA.getByTestId('arcade-countdown')).toHaveCount(0, { timeout: 8000 });
+    await expect
+      .poll(async () => parseInt((await pageB.getByTestId('kart-p1-speed').textContent()) ?? '0', 10), {
+        timeout: 6000,
+      })
+      .toBeGreaterThan(80);
 
     // 5. Player C spectates live anytime, switches camera, then clicks Join Race to take over best CPU!
     await pageC.getByTestId('kart-toast-spectate').click();
