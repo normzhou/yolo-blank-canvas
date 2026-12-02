@@ -791,9 +791,9 @@ export class NetplayHub {
       this.ensureKartLoops();
       const snap = this.snapshot(clientId, 0);
       this.broadcastSnapshots();
-      if (res.ok && res.snapshot && ws) {
+      if (res.ok && res.snapshot && sourceWs) {
         try {
-          ws.send(JSON.stringify({type: 'kart_state', snapshot: res.snapshot}));
+          sourceWs.send(JSON.stringify({type: 'kart_state', snapshot: res.snapshot}));
         } catch {
           // Ignore broken socket
         }
@@ -856,7 +856,7 @@ export class NetplayHub {
     }
   }
 
-  async webSocketClose(ws) {
+  async webSocketClose(ws, code = 1006) {
     const meta = this.socketMeta.get(ws);
     this.socketMeta.delete(ws);
     try {
@@ -869,14 +869,14 @@ export class NetplayHub {
         other => other !== ws && this.socketMeta.get(other)?.clientId === meta.clientId,
       );
       if (!stillConnected) {
-        const kartRes = this.kartRooms.leave(meta.clientId);
-        if (kartRes.changed) {
+        // Never eject racers on Cloudflare's routine 60s gateway code-1000 WS rotation!
+        // On abnormal close/tab-close, allow a 4s reconnect grace window before CPU conversion (#444).
+        if (code !== 1000) {
+          this.kartRooms.markDisconnected(meta.clientId, 4_000);
           this.ensureKartLoops();
-          const latest = this.kartRooms.getLastSnapshot();
-          if (latest) this.broadcastKartState(latest);
         }
         const p = this.players.get(meta.clientId);
-        if (p && p.status === 'idle' && !p.roomId) {
+        if (p && p.status === 'idle' && !p.roomId && !this.kartRooms.getRoomMemberIds().has(meta.clientId)) {
           this.players.delete(meta.clientId);
           await this.persist(false);
         }

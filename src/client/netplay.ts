@@ -1365,7 +1365,7 @@ export class NetplayClient {
 
   async selectKartCharacter(character: DriverCharacterId): Promise<boolean> {
     this.recordUserActivity();
-    const data = await this.dispatchAction({
+    const data = await this.postAction({
       action: 'kart_lobby_character',
       character,
     });

@@ -2936,6 +2936,45 @@ export function serializeAuthoritativeRaceSnapshot(
 }
 
 /**
+ * Advances a client-side `online-8p` race smoothly between 20Hz authoritative server snapshots:
+ * - Predicts ONLY `localHumanSlot` with full physics (`stepSingleKart`) for crisp 0ms steering feel.
+ * - Smoothly dead-reckons the other 7 karts (`x += vx * dt, z += vz * dt`) so remote humans & CPUs
+ *   glide at 60/120fps without ever fighting local AI or sitting frozen (#444).
+ */
+export function stepOnlineClientFrame(
+  race: KartRaceState,
+  localHumanSlot: number | null,
+  localInput: ThrusterInput | null,
+  dtMs: number,
+): void {
+  const dt = Math.min(0.05, Math.max(0.001, dtMs / 1000));
+  const events: KartRaceEvents = {
+    boostTriggered: [],
+    lapCompleted: [],
+    portalCrossed: [],
+    eliminated: [],
+    bumped: false,
+  };
+  for (const kart of race.karts) {
+    if (kart.eliminated) continue;
+    if (localHumanSlot !== null && kart.slot === localHumanSlot && localInput) {
+      const kc = getCircuitForKart(race, kart);
+      stepSingleKart(kart, localInput, kc, dt, race.elapsedMs, events, 1, race);
+    } else {
+      // Lightweight dead-reckoning between 20Hz server snapshots
+      kart.x += kart.vx * dt;
+      kart.z += kart.vz * dt;
+      kart.yaw = wrapAngle(kart.yaw + kart.yawRate * dt);
+      const kc = getCircuitForKart(race, kart);
+      const proj = projectOntoCircuit(kc, kart.x, kart.z, kart.s);
+      kart.y = proj.groundY;
+      kart.pitch = proj.pitch;
+    }
+  }
+  race.lastEvents = events;
+}
+
+/**
  * Reconciles a client-side `KartRaceState` smoothly toward an authoritative 20Hz server snapshot:
  * - Local human slot uses gentle prediction reconciliation (`0.22`) for crisp 0ms steering feel.
  * - Remote humans & server-simulated CPUs blend smoothly (`0.48`) with exact velocity tracking.

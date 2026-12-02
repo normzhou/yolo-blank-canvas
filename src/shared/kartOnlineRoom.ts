@@ -49,6 +49,7 @@ export interface KartOnlineHumanMember {
   character: DriverCharacterId;
   joinedAt: number;
   lastSeenAt: number;
+  disconnectedUntil?: number | null;
 }
 
 export interface KartOnlineSpectator {
@@ -444,6 +445,7 @@ export function createKartOnlineRoomManager({ now = () => Date.now() }: { now?: 
     const member = room.players.get(playerId);
     if (!member) return false;
     member.lastSeenAt = now();
+    member.disconnectedUntil = null;
     const steerAnalog =
       typeof input.steerAnalog === 'number' && Number.isFinite(input.steerAnalog)
         ? Math.max(-1, Math.min(1, input.steerAnalog))
@@ -461,9 +463,20 @@ export function createKartOnlineRoomManager({ now = () => Date.now() }: { now?: 
     if (!room) return;
     const t = now();
     const m = room.players.get(playerId);
-    if (m) m.lastSeenAt = t;
+    if (m) {
+      m.lastSeenAt = t;
+      m.disconnectedUntil = null;
+    }
     const s = room.spectators.get(playerId);
     if (s) s.lastSeenAt = t;
+  }
+
+  function markDisconnected(playerId: string, graceMs = 4_000): boolean {
+    if (!room) return false;
+    const m = room.players.get(playerId);
+    if (!m) return false;
+    m.disconnectedUntil = now() + Math.max(0, graceMs);
+    return true;
   }
 
   function leave(playerId: string): {
@@ -569,9 +582,11 @@ export function createKartOnlineRoomManager({ now = () => Date.now() }: { now?: 
       return { autoStarted: false, closed: null, convertedSlots, changed };
     }
 
-    // Playing: convert stale disconnected humans into CPUs seamlessly!
+    // Playing: convert stale or grace-expired disconnected humans into CPUs seamlessly!
     for (const member of [...room.players.values()]) {
-      if (t - member.lastSeenAt > KART_PLAYER_DISCONNECT_MS) {
+      const graceExpired =
+        typeof member.disconnectedUntil === 'number' && t >= member.disconnectedUntil;
+      if (graceExpired || t - member.lastSeenAt > KART_PLAYER_DISCONNECT_MS) {
         room.players.delete(member.id);
         delete room.inputsBySlot[member.slot];
         if (room.race && convertKartToCpu(room.race, member.slot)) {
@@ -579,6 +594,9 @@ export function createKartOnlineRoomManager({ now = () => Date.now() }: { now?: 
         }
         changed = true;
       }
+    }
+    if (convertedSlots.length > 0 && room.race) {
+      room.lastSnapshot = serializeAuthoritativeRaceSnapshot(room.race, room.serverTick);
     }
     for (const spec of [...room.spectators.values()]) {
       if (t - spec.lastSeenAt > KART_PLAYER_DISCONNECT_MS * 2) {
@@ -722,6 +740,7 @@ export function createKartOnlineRoomManager({ now = () => Date.now() }: { now?: 
     startRace,
     setInput,
     touch,
+    markDisconnected,
     leave,
     checkTimers,
     tickSimulation,

@@ -55,6 +55,7 @@ import {
   MAX_STRAIGHT_SPEED,
   ordinalPlace,
   speedToColorHex,
+  stepOnlineClientFrame,
   stepRaceState,
   toKartNetSnapshot,
   TOTAL_LAPS,
@@ -1611,11 +1612,33 @@ export function MicroKartView({ onExit }: MicroKartViewProps) {
     }
   }, [netplay.kartClosedNotice, netplay.clientId]);
 
+  // Keep local p1Character synchronized with server-assigned character while in an 8P room (#444)
+  useEffect(() => {
+    if (!online8pRoom || online8pRoom.myRole !== 'player') return;
+    const me = online8pRoom.players.find((p) => p.id === netplay.clientId);
+    if (me && me.character !== p1Character) {
+      setP1Character(me.character);
+    }
+  }, [netplay.clientId, online8pRoom, p1Character]);
+
   useEffect(() => {
     if (!isOnline8PPlaying || !online8pRoom) {
-      if (!isInOnline8P) {
+      if (!isInOnline8P && online8pStartedIdRef.current !== null) {
         online8pStartedIdRef.current = null;
         online8pHasSnappedRef.current = false;
+        // Cleanly exit online-8p so no orphaned isHuman slot can ever sit idle on the track (#444)
+        const cleanLocal = createRaceState(circuitId, localMode, 1, {
+          p1Character,
+          reversed,
+          format: raceFormat,
+        });
+        raceRef.current = cleanLocal;
+        cam1Ref.current = createChaseCamera();
+        updateChaseCamera(cam1Ref.current, cleanLocal.karts[0]!, 1);
+        syncHudFromRace(cleanLocal, 0);
+        setHasStarted(false);
+        setMenuDirty(false);
+        setSharedGamePaused(true);
       }
       return;
     }
@@ -1655,6 +1678,12 @@ export function MicroKartView({ onExit }: MicroKartViewProps) {
         0.35,
       );
       syncHudFromRace(fresh, initFocus);
+    } else if (myOnline8PSlot !== null) {
+      // Immediately align camera & HUD when transitioning spectator -> live driver takeover (#444)
+      const fk = raceRef.current.karts[myOnline8PSlot];
+      if (fk) {
+        syncHudFromRace(raceRef.current, myOnline8PSlot);
+      }
     }
 
     const unsub = getSharedNetplay().subscribeKartState((snap: AuthoritativeRaceSnapshot) => {
@@ -2018,7 +2047,18 @@ export function MicroKartView({ onExit }: MicroKartViewProps) {
         let stepped = false;
         while (simAccumulatorMs >= FIXED_STEP_MS) {
           simAccumulatorMs -= FIXED_STEP_MS;
-          stepRaceState(race, inputs, FIXED_STEP_MS);
+          if (race.mode === 'online-8p') {
+            stepOnlineClientFrame(
+              race,
+              myOnline8PSlot,
+              myOnline8PSlot !== null
+                ? (inputs[myOnline8PSlot] ?? { left: false, right: false, brake: false })
+                : null,
+              FIXED_STEP_MS,
+            );
+          } else {
+            stepRaceState(race, inputs, FIXED_STEP_MS);
+          }
           stepped = true;
 
           // Seamless Portal Camera Handoff + Warp Flash + Crisp Per-Portal Music Cut-Over (#412, #414)
@@ -3178,22 +3218,22 @@ export function MicroKartView({ onExit }: MicroKartViewProps) {
                   data-testid="kart-2p-online-btn"
                   aria-pressed={isInOnline8P || isOnline2P || isInviting}
                   disabled={!online8pRoom && !canSelectOnline2P}
-                  onClick={() => {
+                  onClick={async () => {
                     setLobbyNotice(null);
                     if (isInOnline8P) {
-                      void getSharedNetplay().leaveKartRoom();
+                      await getSharedNetplay().leaveKartRoom();
                     } else if (online8pRoom) {
-                      void getSharedNetplay().joinKartRoom(p1Character);
-                      setSharedGamePaused(false);
+                      const res = await getSharedNetplay().joinKartRoom(p1Character);
+                      if (res.room) setSharedGamePaused(false);
                     } else if (canSelectOnline2P) {
                       setLocalMode('1p');
-                      setSharedGamePaused(false);
-                      void getSharedNetplay().createKartLobby({
+                      const created = await getSharedNetplay().createKartLobby({
                         format: raceFormat,
                         circuitId,
                         reversed,
                         character: p1Character,
                       });
+                      if (created) setSharedGamePaused(false);
                     }
                   }}
                 >
