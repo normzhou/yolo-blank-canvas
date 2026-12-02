@@ -4,17 +4,17 @@
     "starlight-burst": {
       "id": "starlight-burst",
       "packageName": "@yolo-arcade/game-starlight-burst",
-      "version": "2.3.0",
-      "hash": "aeef78e39f244e4ae8f6911ef10f927408bacd540162ae1c56b3271cbf7f3415",
-      "entry": "/games/starlight-burst-DWrN4KQg.js",
+      "version": "2.3.1",
+      "hash": "0b5e352ac057986f8feee75ca131b36e597232705c5ab17c8980c1fe272a56fc",
+      "entry": "/games/starlight-burst-BlL63Zco.js",
       "chunks": [
         "/assets/vendor-react-W1izUqcL.js",
         "/assets/arcade-runtime-614x0L5J.js",
         "/assets/stageBackdrops-weYOhPsk.js",
-        "/assets/descriptor-l9RqnpSL.js",
-        "/games/starlight-burst-DWrN4KQg.js"
+        "/assets/descriptor-CdhMbNtt.js",
+        "/games/starlight-burst-BlL63Zco.js"
       ],
-      "sizeBytes": 87227
+      "sizeBytes": 88747
     },
     "prism-stack": {
       "id": "prism-stack",
