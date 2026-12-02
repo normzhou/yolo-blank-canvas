@@ -522,14 +522,38 @@ test('2P Online networking (#236, #352): 2 independent browser sessions join via
     await expect(page1.getByTestId('sb-online-opponent-arena')).toBeVisible({ timeout: 6000 });
     await expect(page2.getByTestId('sb-online-opponent-arena')).toBeVisible({ timeout: 6000 });
 
-    // Verify symmetric geometry: both Player 1 card and Online Opponent card have identical widths!
-    const sbWidths = await page1.evaluate(() =>
-      Array.from(document.querySelectorAll('.sb-player-card')).map((el) =>
-        Math.round(el.getBoundingClientRect().width),
-      ),
+    // Verify symmetric geometry AND true P1 (Left) vs P2 (Right) placement + matching distinct characters on BOTH screens! (#446)
+    const sbLayout1 = await page1.evaluate(() =>
+      Array.from(document.querySelectorAll('.sb-player-card')).map((el) => ({
+        player: el.getAttribute('data-player'),
+        char: el.getAttribute('data-character'),
+        remote: el.getAttribute('data-testid') === 'sb-online-opponent-arena',
+        width: Math.round(el.getBoundingClientRect().width),
+      })),
     );
-    expect(sbWidths).toHaveLength(2);
-    expect(sbWidths[0]).toBe(sbWidths[1]);
+    const sbLayout2 = await page2.evaluate(() =>
+      Array.from(document.querySelectorAll('.sb-player-card')).map((el) => ({
+        player: el.getAttribute('data-player'),
+        char: el.getAttribute('data-character'),
+        remote: el.getAttribute('data-testid') === 'sb-online-opponent-arena',
+        width: Math.round(el.getBoundingClientRect().width),
+      })),
+    );
+    expect(sbLayout1).toHaveLength(2);
+    expect(sbLayout2).toHaveLength(2);
+    expect(sbLayout1[0]!.width).toBe(sbLayout1[1]!.width);
+    // P1 is ALWAYS Left, P2 is ALWAYS Right on both computers!
+    expect(sbLayout1.map((c) => c.player)).toEqual(['1', '2']);
+    expect(sbLayout2.map((c) => c.player)).toEqual(['1', '2']);
+    // On P1's computer, remote opponent is Right (index 1); on P2's computer, remote opponent is Left (index 0)!
+    expect(sbLayout1[0]!.remote).toBe(false);
+    expect(sbLayout1[1]!.remote).toBe(true);
+    expect(sbLayout2[0]!.remote).toBe(true);
+    expect(sbLayout2[1]!.remote).toBe(false);
+    // Both computers render the EXACT SAME two strictly distinct characters!
+    expect(sbLayout1[0]!.char).not.toBe(sbLayout1[1]!.char);
+    expect(sbLayout1[0]!.char).toBe(sbLayout2[0]!.char);
+    expect(sbLayout1[1]!.char).toBe(sbLayout2[1]!.char);
 
     await expect(page1.getByTestId('arcade-countdown')).toHaveCount(0, { timeout: 6000 });
     await expect(page2.getByTestId('arcade-countdown')).toHaveCount(0, { timeout: 6000 });
@@ -552,10 +576,10 @@ test('2P Online networking (#236, #352): 2 independent browser sessions join via
     await expect(page2.getByTestId('sb-opponent-score')).not.toHaveText('0', {
       timeout: 6000,
     });
-    await expect(page2.getByTestId('p1-incoming')).not.toHaveText('0', {
+    await expect(page2.getByTestId('p2-incoming')).not.toHaveText('0', {
       timeout: 6000,
     });
-    await expect(page2.getByTestId('p1-incoming-indicator')).toBeVisible();
+    await expect(page2.getByTestId('p2-incoming-indicator')).toBeVisible();
 
     await page2.evaluate(() => {
       window.dispatchEvent(
@@ -564,8 +588,8 @@ test('2P Online networking (#236, #352): 2 independent browser sessions join via
         }),
       );
     });
-    const p1BoardOnSession2 = page2.getByRole('img', { name: 'Player 1 starlight board' });
-    await expect(p1BoardOnSession2.locator('.sb-rise-star').first()).toBeVisible();
+    const p2BoardOnSession2 = page2.getByRole('img', { name: 'Player 2 starlight board' });
+    await expect(p2BoardOnSession2.locator('.sb-rise-star').first()).toBeVisible();
 
     // 2. Online 2P Prism Stack with symmetric 9x18 split-screen & solid 36-cell Hazard Lock Bars (#352)
     await page1.goto(`${stub.base}?app=prism-stack`);

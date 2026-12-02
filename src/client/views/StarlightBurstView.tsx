@@ -54,6 +54,7 @@ import {
   createMatch,
   createPlayerBoard,
   createRandomMascotPair,
+  createSeededMascotPair,
   createStageGrid,
   decomposeGarbageOrbs,
   deriveMascotAdvice,
@@ -725,6 +726,7 @@ function PlayerArena({
   isTwoPlayer,
   showTouchControls,
   remoteOpponentName,
+  isOnlineYou = false,
   disabled,
   onAimStep,
   onAimDirect,
@@ -739,6 +741,7 @@ function PlayerArena({
   isTwoPlayer: boolean;
   showTouchControls: boolean;
   remoteOpponentName?: string | null;
+  isOnlineYou?: boolean;
   disabled: boolean;
   onAimStep?: (deltaDeg: number) => void;
   onAimDirect?: (targetAngle: number) => void;
@@ -813,6 +816,7 @@ function PlayerArena({
     <div
       className="sb-player-card"
       data-player={playerNumber}
+      data-character={mascot.character}
       data-testid={isRemote ? 'sb-online-opponent-arena' : undefined}
     >
       {/* Studio Starlight player header (replaces 1UP/2UP arcade cabinet marquee) */}
@@ -823,10 +827,14 @@ function PlayerArena({
             style={{ background: palette.badgeBg, color: palette.badgeFg }}
             aria-hidden="true"
           >
-            {isRemote ? 'VS' : `P${playerNumber}`}
+            P{playerNumber}
           </span>
           <span className="sb-player-title" data-testid={`p${playerNumber}-title`}>
-            {isRemote ? `${remoteOpponentName} · ` : `${playerNumber}P · `}
+            {isRemote
+              ? `${playerNumber}P · ${remoteOpponentName} · `
+              : isOnlineYou
+                ? `${playerNumber}P (You) · `
+                : `${playerNumber}P · `}
             <span
               style={{
                 color: palette.calloutText,
@@ -1454,15 +1462,30 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
     setCountdownKey((k) => k + 1);
   }, []);
 
+  const startedRoomIdsRef = useRef<Set<string>>(new Set());
+  const onlineRoundIndexRef = useRef<number>(0);
+  const roundOverAtRef = useRef<number>(0);
+  const stagePresetRef = useRef<number>(stagePreset);
+  stagePresetRef.current = stagePreset;
+
   const startOnlineRoundWithSeed = useCallback(
-    (seed: number, resetWins: boolean, preset = 0) => {
+    (seed: number, resetWins: boolean, preset = 0, mySlot: 0 | 1 = 0, roundIndex = 0) => {
       const rng = mulberry32(seed);
       const grid = preset > 0 ? createStageGrid(preset, rng) : createMatch('1p', rng).players[0].grid;
       const board = createPlayerBoard(rng, grid, preset > 0 ? preset : 1);
+      // Deterministically derive matching distinct [P1, P2] mascots from the shared room seed (#446)
+      const [p1Mascot, p2Mascot] = createSeededMascotPair(seed);
+      const myMascot = mySlot === 0 ? p1Mascot : p2Mascot;
+      const oppMascot = mySlot === 0 ? p2Mascot : p1Mascot;
+      setMascots([myMascot, oppMascot]);
+      mascotsRef.current = [myMascot, oppMascot];
+      onlineRoundIndexRef.current = roundIndex;
       prevShotsRef.current = [0, 0];
       prevEventIdsRef.current = [0, 0];
       prevMatchStatusRef.current = 'playing';
       onlineOutcomeSentRef.current = false;
+      setHasStarted(true);
+      setMenuDirty(false);
       setMatch((cur) => ({
         mode: '1p',
         players: [board],
@@ -1470,7 +1493,7 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
         winner: null,
         wins: resetWins ? [0, 0] : cur.wins,
       }));
-      setOpponentSnapshot(createSnapshotFromBoard(board, mascotsRef.current[1]));
+      setOpponentSnapshot(createSnapshotFromBoard(board, oppMascot));
       triggerFreshCountdown();
       setSharedGamePaused(false);
     },
@@ -1507,18 +1530,21 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
       if (room && activeRoomIdRef.current !== room.id) {
         activeRoomIdRef.current = room.id;
         setSharedGamePaused(false);
-        if (room.status === 'playing' && activeRoomStartedRef.current !== room.id) {
+        if (room.status === 'playing' && !startedRoomIdsRef.current.has(room.id)) {
+          startedRoomIdsRef.current.add(room.id);
           activeRoomStartedRef.current = room.id;
-          startOnlineRoundWithSeed(room.seed, true, 0);
+          startOnlineRoundWithSeed(room.seed, true, 0, room.mySlot, 0);
         }
       } else if (
         room &&
         room.status === 'playing' &&
-        activeRoomStartedRef.current !== room.id
+        !startedRoomIdsRef.current.has(room.id)
       ) {
+        startedRoomIdsRef.current.add(room.id);
         activeRoomStartedRef.current = room.id;
-        startOnlineRoundWithSeed(room.seed, true, 0);
+        startOnlineRoundWithSeed(room.seed, true, 0, room.mySlot, 0);
       } else if (!room && activeRoomIdRef.current !== null) {
+        // Only clear activeRoomIdRef; keep startedRoomIdsRef so a brief WS rotation can NEVER wipe an active match! (#446)
         activeRoomIdRef.current = null;
         activeRoomStartedRef.current = null;
       }
@@ -1529,10 +1555,12 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
         const payload = event.payload as { gameId?: string; seed?: number; id?: string; roomId?: string } | null;
         if (payload && payload.gameId === 'starlight-burst') {
           const rid = payload.id ?? payload.roomId ?? null;
-          if (rid && activeRoomStartedRef.current !== rid) {
+          if (rid && !startedRoomIdsRef.current.has(rid)) {
+            startedRoomIdsRef.current.add(rid);
             activeRoomIdRef.current = rid;
             activeRoomStartedRef.current = rid;
-            startOnlineRoundWithSeed(payload.seed ?? 2026, true, 0);
+            const slot = client.getState().activeRoom?.mySlot ?? 0;
+            startOnlineRoundWithSeed(payload.seed ?? 2026, true, 0, slot, 0);
           }
         }
         return;
@@ -1589,19 +1617,27 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
       }
 
       if (event.kind === 'starlight_rematch') {
-        const payload = event.payload as { seed?: number; preset?: number } | null;
-        const nextPreset = typeof payload?.preset === 'number' ? payload.preset : stagePreset;
-        if (nextPreset !== stagePreset) setStagePreset(nextPreset);
-        startOnlineRoundWithSeed(payload?.seed ?? Date.now(), false, nextPreset);
+        const payload = event.payload as { seed?: number; preset?: number; roundIndex?: number } | null;
+        const incomingRound =
+          typeof payload?.roundIndex === 'number'
+            ? payload.roundIndex
+            : onlineRoundIndexRef.current + 1;
+        if (incomingRound <= onlineRoundIndexRef.current) return;
+        const curPreset = stagePresetRef.current;
+        const nextPreset = typeof payload?.preset === 'number' ? payload.preset : curPreset;
+        if (nextPreset !== curPreset) setStagePreset(nextPreset);
+        const slot = client.getState().activeRoom?.mySlot ?? 0;
+        startOnlineRoundWithSeed(payload?.seed ?? Date.now(), false, nextPreset, slot, incomingRound);
       }
     });
 
     const cur = client.getState();
     if (cur.activeRoom && cur.activeRoom.gameId === 'starlight-burst') {
       activeRoomIdRef.current = cur.activeRoom.id;
-      if (cur.activeRoom.status === 'playing') {
+      if (cur.activeRoom.status === 'playing' && !startedRoomIdsRef.current.has(cur.activeRoom.id)) {
+        startedRoomIdsRef.current.add(cur.activeRoom.id);
         activeRoomStartedRef.current = cur.activeRoom.id;
-        startOnlineRoundWithSeed(cur.activeRoom.seed, true, 0);
+        startOnlineRoundWithSeed(cur.activeRoom.seed, true, 0, cur.activeRoom.mySlot, 0);
       }
     }
 
@@ -1609,7 +1645,7 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
       unsubState();
       unsubEvents();
     };
-  }, [onExit, stagePreset, startOnlineRoundWithSeed]);
+  }, [onExit, startOnlineRoundWithSeed]);
 
   useEffect(() => {
     const audio = getSharedArcadeAudio();
@@ -1711,6 +1747,7 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
 
     if (match.status === 'round_over' && prevMatchStatusRef.current !== 'round_over') {
       prevMatchStatusRef.current = 'round_over';
+      roundOverAtRef.current = performance.now();
       audio.sfx.playRoundEnd(match.winner !== null);
     } else if (match.status === 'playing') {
       prevMatchStatusRef.current = 'playing';
@@ -2065,6 +2102,9 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
         ) {
           event.preventDefault();
           event.stopPropagation();
+          if (isOnline2P && performance.now() - roundOverAtRef.current < 1200) {
+            return;
+          }
           handleNextOrNewRoundRef.current();
         }
         return;
@@ -2230,6 +2270,8 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
 
   const art = BACKGROUNDS[backgroundIndex] ?? BACKGROUNDS[0];
 
+  const myOnlineSlot: 0 | 1 = activeSbRoom?.mySlot === 1 ? 1 : 0;
+
   const handleNextOrNewRound = () => {
     const nextPreset =
       match.status === 'round_over' && stagePreset > 0
@@ -2238,12 +2280,14 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
     if (nextPreset !== stagePreset) {
       setStagePreset(nextPreset);
     }
-    if (isOnline2P) {
+    if (isOnline2P && activeSbRoom) {
       const nextSeed = ((Date.now() & 0x7fffffff) ^ 0x6a09e667) >>> 0 || 2026;
-      startOnlineRoundWithSeed(nextSeed, false, nextPreset);
+      const nextRound = onlineRoundIndexRef.current + 1;
+      startOnlineRoundWithSeed(nextSeed, false, nextPreset, activeSbRoom.mySlot, nextRound);
       void getSharedNetplay().sendRoomEvent('starlight_rematch', {
         seed: nextSeed,
         preset: nextPreset,
+        roundIndex: nextRound,
       });
     } else {
       startNewRound(match.mode, true, nextPreset);
@@ -2268,6 +2312,78 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
     return mascots[1];
   }, [mascots, opponentSnapshot.mascot]);
 
+  const p1OnlineName = activeSbRoom
+    ? myOnlineSlot === 0
+      ? `${netplay.clientName} (You)`
+      : activeSbRoom.opponent.name
+    : '';
+  const p2OnlineName = activeSbRoom
+    ? myOnlineSlot === 1
+      ? `${netplay.clientName} (You)`
+      : activeSbRoom.opponent.name
+    : '';
+  const p1OnlineWins = myOnlineSlot === 0 ? match.wins[0] : match.wins[1];
+  const p2OnlineWins = myOnlineSlot === 0 ? match.wins[1] : match.wins[0];
+
+  const localOnlineArena = (
+    <PlayerArena
+      key="sb-local"
+      player={match.players[0]}
+      playerNumber={isOnline2P ? (myOnlineSlot === 0 ? 1 : 2) : 1}
+      mascot={mascots[0]}
+      isOnlineYou={isOnline2P}
+      onRandomizeMascot={() => {
+        setMascots(([mine, opp]) => {
+          const nextMine = pickRandomOtherMascot(mine, opp.character);
+          if (isOnline2P && matchRef.current.players[0]) {
+            void getSharedNetplay().sendRoomEvent(
+              'starlight_state',
+              createSnapshotFromBoard(matchRef.current.players[0], nextMine),
+            );
+          }
+          return [nextMine, opp];
+        });
+      }}
+      isTwoPlayer={match.mode === '2p' || isOnline2P}
+      showTouchControls={touchAvailable}
+      disabled={
+        paused ||
+        isReadyCheck ||
+        isInviting ||
+        isNetworkPaused ||
+        countdown > 0 ||
+        match.status !== 'playing'
+      }
+      onAimStep={(delta) => {
+        setMatch((current) => aimPlayer(current, 0, delta));
+      }}
+      onAimDirect={(angle) => {
+        setMatch((current) => setPlayerAimAngle(current, 0, angle));
+      }}
+      onFire={() => {
+        setMatch((current) => firePlayerStar(current, 0));
+      }}
+      onHoldAimStart={(keyId, delta) => {
+        handleHoldAimStart(0, keyId, delta);
+      }}
+      onHoldAimEnd={handleHoldAimEnd}
+    />
+  );
+
+  const remoteOnlineArena =
+    isOnline2P && activeSbRoom ? (
+      <PlayerArena
+        key="sb-remote"
+        player={onlineOpponentBoard}
+        playerNumber={myOnlineSlot === 0 ? 2 : 1}
+        mascot={onlineOpponentMascot}
+        isTwoPlayer
+        showTouchControls={false}
+        remoteOpponentName={activeSbRoom.opponent.name}
+        disabled
+      />
+    ) : null;
+
   return (
     <section
       className="stack-stage sb-game"
@@ -2284,7 +2400,7 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
           <h2 className="stack-title">Starlight Burst</h2>
           {isOnline2P && activeSbRoom ? (
             <span className="sb-tally" data-testid="sb-online-tally" aria-label="Online round wins">
-              YOU {match.wins[0]} – {match.wins[1]} {activeSbRoom.opponent.name}
+              1P {p1OnlineName} {p1OnlineWins} – {p2OnlineWins} {p2OnlineName} 2P
             </span>
           ) : match.mode === '2p' ? (
             <span className="sb-tally" aria-label="Round wins">
@@ -2298,82 +2414,58 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
         </div>
       </header>
 
-      {/* Symmetric side-by-side stages for BOTH Local 2P and Online 2P (#352) */}
+      {/* Symmetric side-by-side stages: P1 ALWAYS Left (slot 0), P2 ALWAYS Right (slot 1) (#352, #446) */}
       <div className="stack-body sb-boards">
-        <PlayerArena
-          player={match.players[0]}
-          playerNumber={1}
-          mascot={mascots[0]}
-          onRandomizeMascot={() =>
-            setMascots(([p1, p2]) => [pickRandomOtherMascot(p1, p2.character), p2])
-          }
-          isTwoPlayer={match.mode === '2p' || isOnline2P}
-          showTouchControls={touchAvailable}
-          disabled={
-            paused ||
-            isReadyCheck ||
-            isInviting ||
-            isNetworkPaused ||
-            countdown > 0 ||
-            match.status !== 'playing'
-          }
-          onAimStep={(delta) => {
-            setMatch((current) => aimPlayer(current, 0, delta));
-          }}
-          onAimDirect={(angle) => {
-            setMatch((current) => setPlayerAimAngle(current, 0, angle));
-          }}
-          onFire={() => {
-            setMatch((current) => firePlayerStar(current, 0));
-          }}
-          onHoldAimStart={(keyId, delta) => {
-            handleHoldAimStart(0, keyId, delta);
-          }}
-          onHoldAimEnd={handleHoldAimEnd}
-        />
         {isOnline2P && activeSbRoom ? (
-          <PlayerArena
-            player={onlineOpponentBoard}
-            playerNumber={2}
-            mascot={onlineOpponentMascot}
-            isTwoPlayer
-            showTouchControls={false}
-            remoteOpponentName={activeSbRoom.opponent.name}
-            disabled
-          />
-        ) : !isOnline2P && match.mode === '2p' && match.players[1] ? (
-          <PlayerArena
-            player={match.players[1]}
-            playerNumber={2}
-            mascot={mascots[1]}
-            onRandomizeMascot={() =>
-              setMascots(([p1, p2]) => [p1, pickRandomOtherMascot(p2, p1.character)])
-            }
-            isTwoPlayer
-            showTouchControls={touchAvailable}
-            disabled={
-              paused ||
-              isReadyCheck ||
-              isInviting ||
-              isNetworkPaused ||
-              countdown > 0 ||
-              match.status !== 'playing'
-            }
-            onAimStep={(delta) => {
-              setMatch((current) => aimPlayer(current, 1, delta));
-            }}
-            onAimDirect={(angle) => {
-              setMatch((current) => setPlayerAimAngle(current, 1, angle));
-            }}
-            onFire={() => {
-              setMatch((current) => firePlayerStar(current, 1));
-            }}
-            onHoldAimStart={(keyId, delta) => {
-              handleHoldAimStart(1, keyId, delta);
-            }}
-            onHoldAimEnd={handleHoldAimEnd}
-          />
-        ) : null}
+          myOnlineSlot === 0 ? (
+            <>
+              {localOnlineArena}
+              {remoteOnlineArena}
+            </>
+          ) : (
+            <>
+              {remoteOnlineArena}
+              {localOnlineArena}
+            </>
+          )
+        ) : (
+          <>
+            {localOnlineArena}
+            {match.mode === '2p' && match.players[1] ? (
+              <PlayerArena
+                player={match.players[1]}
+                playerNumber={2}
+                mascot={mascots[1]}
+                onRandomizeMascot={() =>
+                  setMascots(([p1, p2]) => [p1, pickRandomOtherMascot(p2, p1.character)])
+                }
+                isTwoPlayer
+                showTouchControls={touchAvailable}
+                disabled={
+                  paused ||
+                  isReadyCheck ||
+                  isInviting ||
+                  isNetworkPaused ||
+                  countdown > 0 ||
+                  match.status !== 'playing'
+                }
+                onAimStep={(delta) => {
+                  setMatch((current) => aimPlayer(current, 1, delta));
+                }}
+                onAimDirect={(angle) => {
+                  setMatch((current) => setPlayerAimAngle(current, 1, angle));
+                }}
+                onFire={() => {
+                  setMatch((current) => firePlayerStar(current, 1));
+                }}
+                onHoldAimStart={(keyId, delta) => {
+                  handleHoldAimStart(1, keyId, delta);
+                }}
+                onHoldAimEnd={handleHoldAimEnd}
+              />
+            ) : null}
+          </>
+        )}
       </div>
 
       {!paused && !isReadyCheck && !isInviting && countdown > 0 ? (
@@ -2437,15 +2529,27 @@ export function StarlightBurstView({ onExit }: { onExit: () => void }) {
             <h3 className="game-pause-title">Players Ready?</h3>
             <div className="netplay-ready-roster">
               <div className="netplay-ready-row">
-                <span>YOU ({netplay.clientName})</span>
-                <span className={myReady ? 'netplay-ready-pill is-ready' : 'netplay-ready-pill'}>
-                  {myReady ? 'READY ✓' : 'Waiting…'}
+                <span>P1 (Left) · {p1OnlineName}</span>
+                <span
+                  className={
+                    (myOnlineSlot === 0 ? myReady : oppReady)
+                      ? 'netplay-ready-pill is-ready'
+                      : 'netplay-ready-pill'
+                  }
+                >
+                  {(myOnlineSlot === 0 ? myReady : oppReady) ? 'READY ✓' : 'Waiting…'}
                 </span>
               </div>
               <div className="netplay-ready-row">
-                <span>{activeSbRoom.opponent.name}</span>
-                <span className={oppReady ? 'netplay-ready-pill is-ready' : 'netplay-ready-pill'}>
-                  {oppReady ? 'READY ✓' : 'Waiting…'}
+                <span>P2 (Right) · {p2OnlineName}</span>
+                <span
+                  className={
+                    (myOnlineSlot === 1 ? myReady : oppReady)
+                      ? 'netplay-ready-pill is-ready'
+                      : 'netplay-ready-pill'
+                  }
+                >
+                  {(myOnlineSlot === 1 ? myReady : oppReady) ? 'READY ✓' : 'Waiting…'}
                 </span>
               </div>
             </div>

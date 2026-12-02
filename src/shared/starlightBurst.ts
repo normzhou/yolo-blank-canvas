@@ -79,6 +79,21 @@ export function createRandomMascotPair(
 }
 
 /**
+ * Deterministically picks two strictly distinct Starlight companions (`[P1, P2]`) from a shared
+ * room seed so both online clients immediately render matching P1 (Left) & P2 (Right) characters (#446).
+ */
+export function createSeededMascotPair(seed: number): [MascotSelection, MascotSelection] {
+  let state = ((seed ^ 0x51a71234) >>> 0) || 1;
+  const rng = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return createRandomMascotPair(rng);
+}
+
+/**
  * Clicking a mascot switches to a random *other* animal species that is neither
  * `current.character` nor the opposite side's `excludedCharacter` (#347, #349),
  * with a random gender (`'boy' | 'girl'`).

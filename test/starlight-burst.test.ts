@@ -24,6 +24,7 @@ import {
   createEmptyGrid,
   createMatch,
   createRandomMascotPair,
+  createSeededMascotPair,
   createStageGrid,
   decomposeGarbageOrbs,
   deriveMascotAdvice,
@@ -393,5 +394,15 @@ describe('Starlight Burst celestial star-core rules (#352)', () => {
     let live = createMatch('2p', () => 0.25);
     live = fireAndResolvePlayer(live, 0, () => 0.25);
     expect(live.players[0].shotsFired).toBe(1);
+  });
+
+  it('derives deterministic, strictly distinct P1 and P2 online mascots from a shared room seed (#446)', () => {
+    for (let seed = 100; seed < 150; seed += 1) {
+      const pairA = createSeededMascotPair(seed);
+      const pairB = createSeededMascotPair(seed);
+      expect(pairA).toEqual(pairB);
+      expect(pairA[0].character).not.toBe(pairA[1].character);
+      expect([pairA[0].gender, pairA[1].gender].sort()).toEqual(['boy', 'girl']);
+    }
   });
 });
