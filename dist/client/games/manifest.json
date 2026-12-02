@@ -5,14 +5,14 @@
       "id": "starlight-burst",
       "packageName": "@yolo-arcade/game-starlight-burst",
       "version": "2.3.0",
-      "hash": "434fa7329cbd872ccf7ac2cb919678f6d2338265a8ac54922124d7807fd384f6",
-      "entry": "/games/starlight-burst-DkE8OQwP.js",
+      "hash": "aeef78e39f244e4ae8f6911ef10f927408bacd540162ae1c56b3271cbf7f3415",
+      "entry": "/games/starlight-burst-DWrN4KQg.js",
       "chunks": [
         "/assets/vendor-react-W1izUqcL.js",
-        "/assets/arcade-runtime-C5GiCnXM.js",
+        "/assets/arcade-runtime-614x0L5J.js",
         "/assets/stageBackdrops-weYOhPsk.js",
         "/assets/descriptor-l9RqnpSL.js",
-        "/games/starlight-burst-DkE8OQwP.js"
+        "/games/starlight-burst-DWrN4KQg.js"
       ],
       "sizeBytes": 87227
     },
@@ -20,29 +20,29 @@
       "id": "prism-stack",
       "packageName": "@yolo-arcade/game-prism-stack",
       "version": "2.2.0",
-      "hash": "13370bb93d2e863a4e90eeed26666b23804851936098fb9aab527c992ed19503",
-      "entry": "/games/prism-stack-DSAM1YLh.js",
+      "hash": "81c04f6c7f76a0f6bd18eab04fd0707485a8da447f7ea69d78d371458b414154",
+      "entry": "/games/prism-stack-CZdP-zbW.js",
       "chunks": [
         "/assets/vendor-react-W1izUqcL.js",
-        "/assets/arcade-runtime-C5GiCnXM.js",
+        "/assets/arcade-runtime-614x0L5J.js",
         "/assets/stageBackdrops-weYOhPsk.js",
         "/assets/descriptor-FoItxAe0.js",
-        "/games/prism-stack-DSAM1YLh.js"
+        "/games/prism-stack-CZdP-zbW.js"
       ],
       "sizeBytes": 37768
     },
     "micro-kart": {
       "id": "micro-kart",
       "packageName": "@yolo-arcade/game-micro-kart",
-      "version": "2.11.0",
-      "hash": "ebdec66662c802613efaeebebf4026d6e129b5c82110d2d3b2194b9b64e835da",
-      "entry": "/games/micro-kart-DsRvdkQt.js",
+      "version": "2.11.1",
+      "hash": "371cd2d48d09b8307dee1b163dfe7a84e481c55b17c0bbd0f6a3d785a10ea386",
+      "entry": "/games/micro-kart-CB8Y56-q.js",
       "chunks": [
         "/assets/vendor-react-W1izUqcL.js",
-        "/assets/arcade-runtime-C5GiCnXM.js",
-        "/games/micro-kart-DsRvdkQt.js"
+        "/assets/arcade-runtime-614x0L5J.js",
+        "/games/micro-kart-CB8Y56-q.js"
       ],
-      "sizeBytes": 179189
+      "sizeBytes": 180070
     }
   }
 }
