@@ -616,14 +616,30 @@ test('2P Online networking (#236, #352): 2 independent browser sessions join via
     await expect(page1.getByTestId('prism-hazard-meter')).toBeVisible();
     await expect(page2.getByTestId('prism-hazard-meter')).toBeVisible();
 
-    // Verify symmetric 9x18 board widths in Online 2P!
-    const prismWidths = await page1.evaluate(() =>
-      Array.from(document.querySelectorAll('.stack-board')).map((el) =>
-        Math.round(el.getBoundingClientRect().width),
-      ),
+    // Verify symmetric 9x18 board widths AND true P1 (Left) vs P2 (Right) placement on BOTH screens! (#448)
+    const prismLayout1 = await page1.evaluate(() =>
+      Array.from(document.querySelectorAll('.stack-player-lane')).map((el) => ({
+        player: el.getAttribute('data-player'),
+        remote: el.getAttribute('data-testid') === 'prism-online-opponent-arena',
+        width: Math.round(el.querySelector('.stack-board')!.getBoundingClientRect().width),
+      })),
     );
-    expect(prismWidths).toHaveLength(2);
-    expect(prismWidths[0]).toBe(prismWidths[1]);
+    const prismLayout2 = await page2.evaluate(() =>
+      Array.from(document.querySelectorAll('.stack-player-lane')).map((el) => ({
+        player: el.getAttribute('data-player'),
+        remote: el.getAttribute('data-testid') === 'prism-online-opponent-arena',
+        width: Math.round(el.querySelector('.stack-board')!.getBoundingClientRect().width),
+      })),
+    );
+    expect(prismLayout1).toHaveLength(2);
+    expect(prismLayout2).toHaveLength(2);
+    expect(prismLayout1[0]!.width).toBe(prismLayout1[1]!.width);
+    expect(prismLayout1.map((l) => l.player)).toEqual(['1', '2']);
+    expect(prismLayout2.map((l) => l.player)).toEqual(['1', '2']);
+    expect(prismLayout1[0]!.remote).toBe(false);
+    expect(prismLayout1[1]!.remote).toBe(true);
+    expect(prismLayout2[0]!.remote).toBe(true);
+    expect(prismLayout2[1]!.remote).toBe(false);
 
     await expect(page1.getByTestId('arcade-countdown')).toHaveCount(0, { timeout: 6000 });
     await expect(page2.getByTestId('arcade-countdown')).toHaveCount(0, { timeout: 6000 });

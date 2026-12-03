@@ -19,17 +19,17 @@
     "prism-stack": {
       "id": "prism-stack",
       "packageName": "@yolo-arcade/game-prism-stack",
-      "version": "2.2.0",
-      "hash": "81c04f6c7f76a0f6bd18eab04fd0707485a8da447f7ea69d78d371458b414154",
-      "entry": "/games/prism-stack-CZdP-zbW.js",
+      "version": "2.1.1",
+      "hash": "224181ea775f941f53a4d6cdd6a5fdb5381c70c3165a0cf70d1d8d11f4f9015b",
+      "entry": "/games/prism-stack-Cd7m-Kc6.js",
       "chunks": [
         "/assets/vendor-react-W1izUqcL.js",
         "/assets/arcade-runtime-614x0L5J.js",
         "/assets/stageBackdrops-weYOhPsk.js",
-        "/assets/descriptor-FoItxAe0.js",
-        "/games/prism-stack-CZdP-zbW.js"
+        "/assets/descriptor-C-yYDHXq.js",
+        "/games/prism-stack-Cd7m-Kc6.js"
       ],
-      "sizeBytes": 37768
+      "sizeBytes": 38572
     },
     "micro-kart": {
       "id": "micro-kart",
