@@ -268,10 +268,12 @@ const InlineNextPrismPill = memo(function InlineNextPrismPill({
  * Full-size symmetric 9×18 Online Opponent Stage (replaces miniature side-radar, #352).
  */
 const OnlineOpponentPrismLane = memo(function OnlineOpponentPrismLane({
+  playerNumber,
   opponentName,
   snapshot,
   roundOutcome,
 }: {
+  playerNumber: 1 | 2;
   opponentName: string;
   snapshot: PrismStackLiveSnapshot;
   roundOutcome: 'playing' | 'won' | 'lost';
@@ -305,7 +307,7 @@ const OnlineOpponentPrismLane = memo(function OnlineOpponentPrismLane({
   return (
     <div
       className="stack-player-lane"
-      data-player="2"
+      data-player={playerNumber}
       data-testid="prism-online-opponent-arena"
     >
       <div className="stack-stage-row">
@@ -313,10 +315,13 @@ const OnlineOpponentPrismLane = memo(function OnlineOpponentPrismLane({
           <div className="stack-lane-bar">
             <div className="sb-player-id">
               <span
-                className="sb-slot-badge sb-slot-2"
-                style={{ background: 'var(--prism-7)', color: 'var(--stage-well)' }}
+                className={`sb-slot-badge sb-slot-${playerNumber}`}
+                style={{
+                  background: playerNumber === 1 ? 'var(--prism-3)' : 'var(--prism-7)',
+                  color: 'var(--stage-well)',
+                }}
               >
-                VS
+                P{playerNumber}
               </span>
               <span className="sb-player-title" title={opponentName}>
                 {opponentName}
@@ -481,6 +486,8 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
   roundOutcomeRef.current = roundOutcome;
   const activeRoomIdRef = useRef<string | null>(null);
   const activeRoomStartedRef = useRef<string | null>(null);
+  const startedRoomIdsRef = useRef<Set<string>>(new Set());
+  const onlineRoundIndexRef = useRef<number>(0);
   const quadClearRef = useRef(game.quadClearCount);
   const quadClear2Ref = useRef(game2.quadClearCount);
   const prevLinesRef = useRef(game.lines);
@@ -547,12 +554,15 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
   );
 
   const startOnlineRoundWithSeed = useCallback(
-    (seed: number, resetTally = false) => {
+    (seed: number, resetTally = false, roundIndex = 0) => {
       rngRef.current = mulberry32(seed);
       const fresh = createGame(rngRef.current);
+      onlineRoundIndexRef.current = roundIndex;
       prevLinesRef.current = 0;
       prevStatusRef.current = 'playing';
       prevLockIdRef.current = 0;
+      setHasStarted(true);
+      setMenuDirty(false);
       setGame(fresh);
       setOpponentSnapshot(createInitialPrismSnapshot());
       setRoundOutcome('playing');
@@ -616,18 +626,21 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
       if (room && activeRoomIdRef.current !== room.id) {
         activeRoomIdRef.current = room.id;
         setSharedGamePaused(false);
-        if (room.status === 'playing') {
+        if (room.status === 'playing' && !startedRoomIdsRef.current.has(room.id)) {
+          startedRoomIdsRef.current.add(room.id);
           activeRoomStartedRef.current = room.id;
-          startOnlineRoundWithSeed(room.seed, true);
+          startOnlineRoundWithSeed(room.seed, true, 0);
         }
       } else if (
         room &&
         room.status === 'playing' &&
-        activeRoomStartedRef.current !== room.id
+        !startedRoomIdsRef.current.has(room.id)
       ) {
+        startedRoomIdsRef.current.add(room.id);
         activeRoomStartedRef.current = room.id;
-        startOnlineRoundWithSeed(room.seed, true);
+        startOnlineRoundWithSeed(room.seed, true, 0);
       } else if (!room && activeRoomIdRef.current !== null) {
+        // Keep startedRoomIdsRef so transient WS rotation can never wipe an active board (#448)
         activeRoomIdRef.current = null;
         activeRoomStartedRef.current = null;
         rngRef.current = Math.random;
@@ -640,10 +653,11 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
         const payload = event.payload as { gameId?: string; seed?: number; id?: string; roomId?: string } | null;
         if (payload && payload.gameId === 'prism-stack') {
           const rid = payload.id ?? payload.roomId ?? null;
-          if (rid && activeRoomStartedRef.current !== rid) {
+          if (rid && !startedRoomIdsRef.current.has(rid)) {
+            startedRoomIdsRef.current.add(rid);
             activeRoomIdRef.current = rid;
             activeRoomStartedRef.current = rid;
-            startOnlineRoundWithSeed(payload.seed ?? 1337, true);
+            startOnlineRoundWithSeed(payload.seed ?? 1337, true, 0);
           }
         }
         return;
@@ -690,8 +704,13 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
       }
 
       if (event.kind === 'prism_rematch') {
-        const payload = event.payload as { seed?: number } | null;
-        startOnlineRoundWithSeed(payload?.seed ?? Date.now(), false);
+        const payload = event.payload as { seed?: number; roundIndex?: number } | null;
+        const incomingRound =
+          typeof payload?.roundIndex === 'number'
+            ? payload.roundIndex
+            : onlineRoundIndexRef.current + 1;
+        if (incomingRound <= onlineRoundIndexRef.current) return;
+        startOnlineRoundWithSeed(payload?.seed ?? Date.now(), false, incomingRound);
         return;
       }
 
@@ -1210,17 +1229,171 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
     [isInviting, isOnline2P, triggerFreshCountdown],
   );
 
+  const myOnlineSlot: 0 | 1 = activePrismRoom?.mySlot === 1 ? 1 : 0;
+  const p1OnlineName = activePrismRoom
+    ? myOnlineSlot === 0
+      ? `${netplay.clientName} (You)`
+      : activePrismRoom.opponent.name
+    : '';
+  const p2OnlineName = activePrismRoom
+    ? myOnlineSlot === 1
+      ? `${netplay.clientName} (You)`
+      : activePrismRoom.opponent.name
+    : '';
+  const p1OnlineWins = myOnlineSlot === 0 ? wins[0] : wins[1];
+  const p2OnlineWins = myOnlineSlot === 0 ? wins[1] : wins[0];
+
   const handleNewOrRematch = () => {
     if (isOnline2P) {
       const nextSeed = ((Date.now() & 0x7fffffff) ^ 0x3c6ef372) >>> 0 || 2026;
-      startOnlineRoundWithSeed(nextSeed, false);
-      void getSharedNetplay().sendRoomEvent('prism_rematch', { seed: nextSeed });
+      const nextRound = onlineRoundIndexRef.current + 1;
+      startOnlineRoundWithSeed(nextSeed, false, nextRound);
+      void getSharedNetplay().sendRoomEvent('prism_rematch', {
+        seed: nextSeed,
+        roundIndex: nextRound,
+      });
     } else {
       startLocalRound(localMode, false);
     }
   };
 
   const canSelectOnline2P = netplay.onlineCount > 1 || isOnline2P || isInviting;
+
+  const localPlayerNumber: 1 | 2 = isOnline2P ? (myOnlineSlot === 0 ? 1 : 2) : 1;
+
+  const localPrismLane = (
+    <div key="prism-local" className="stack-player-lane" data-player={localPlayerNumber}>
+      <div className="stack-stage-row">
+        <div className="stack-board-column">
+          <div className={isOnline2P || isLocal2P ? 'stack-lane-bar' : 'stack-lane-bar is-solo'}>
+            {isOnline2P || isLocal2P ? (
+              <div className="sb-player-id">
+                <span
+                  className={`sb-slot-badge sb-slot-${localPlayerNumber}`}
+                  style={{
+                    background: localPlayerNumber === 1 ? 'var(--prism-3)' : 'var(--prism-7)',
+                    color: 'var(--stage-well)',
+                  }}
+                  aria-hidden="true"
+                >
+                  P{localPlayerNumber}
+                </span>
+                <span className="sb-player-title">
+                  {isOnline2P ? `${netplay.clientName} (You)` : 'WASD + F'}
+                </span>
+              </div>
+            ) : null}
+            <InlineNextPrismPill type={game.next} testId="prism-p1-next" />
+          </div>
+
+          <div
+            className={game.status === 'over' ? 'stack-board is-dissolved' : 'stack-board'}
+            data-testid="prism-p1-board"
+            role="img"
+            aria-label={`Prism Stack board, ${BOARD_WIDTH} by ${BOARD_HEIGHT}`}
+            onPointerDown={onBoardPointerDown}
+            onPointerMove={onBoardPointerMove}
+            onPointerUp={onBoardPointerUp}
+            onPointerCancel={() => {
+              boardGestureRef.current = null;
+            }}
+          >
+            {board.map((row, y) =>
+              row.map((cell, x) => {
+                const key = `${x},${y}`;
+                const isGuide = cell === null && guide1.columns.has(x);
+                const isTick = cell === null && tickSet1.has(key);
+                return (
+                  <div
+                    key={key}
+                    className={cellClass(cell, isGuide, isTick)}
+                    data-guide-col={isGuide ? 'true' : undefined}
+                    data-landing-tick={isTick ? 'true' : undefined}
+                  />
+                );
+              }),
+            )}
+            {!paused && !isReadyCheck && !isInviting && countdown > 0 ? (
+              <div
+                className="arcade-countdown-backdrop"
+                data-testid="arcade-countdown"
+                data-lang={countdownLang.id}
+                data-phase={countdown >= 2 ? 'ready' : 'go'}
+                role="status"
+                aria-live="polite"
+              >
+                <span
+                  className="arcade-countdown-flags"
+                  data-testid="arcade-countdown-flags"
+                  aria-hidden="true"
+                >
+                  {countdownLang.flags}
+                </span>
+                <span className="arcade-countdown-digit">
+                  {countdown >= 2 ? countdownLang.readyText : countdownLang.goText}
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {(isOnline2P || isLocal2P || pendingHazard1 > 0) ? (
+          <div
+            className={
+              pendingHazard1 > 0
+                ? 'stack-hazard-meter has-hazard'
+                : 'stack-hazard-meter'
+            }
+            data-testid="prism-hazard-meter"
+            role="status"
+            aria-label={`${pendingHazard1} incoming hazard bars`}
+            title={`${pendingHazard1} incoming hazard bars`}
+          >
+            {Array.from({ length: BOARD_HEIGHT }, (_, idx) => {
+              const rowFromBottom = BOARD_HEIGHT - 1 - idx;
+              const active = rowFromBottom < pendingHazard1;
+              return (
+                <div
+                  key={idx}
+                  className={
+                    active ? 'stack-hazard-segment is-active' : 'stack-hazard-segment'
+                  }
+                />
+              );
+            })}
+          </div>
+        ) : null}
+
+        <aside className="stack-side">
+          <div className="stack-stat">
+            <span className="stack-label">Score</span>
+            <span className="stack-value" data-testid="prism-p1-score" aria-live="polite">
+              {game.score}
+            </span>
+          </div>
+          <div className="stack-stat">
+            <span className="stack-label">Lines</span>
+            <span className="stack-value" data-testid="prism-p1-lines">{game.lines}</span>
+          </div>
+          <div className="stack-stat">
+            <span className="stack-label">Level</span>
+            <span className="stack-value" data-testid="prism-p1-level">{game.level}</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+
+  const remotePrismLane =
+    isOnline2P && activePrismRoom ? (
+      <OnlineOpponentPrismLane
+        key="prism-remote"
+        playerNumber={myOnlineSlot === 0 ? 2 : 1}
+        opponentName={activePrismRoom.opponent.name}
+        snapshot={opponentSnapshot}
+        roundOutcome={roundOutcome}
+      />
+    ) : null;
 
   return (
     <section
@@ -1235,7 +1408,7 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
           <h2 className="stack-title">Prism Stack</h2>
           {isOnline2P && activePrismRoom ? (
             <span className="sb-tally" data-testid="prism-2p-tally" aria-label="Online 2P round wins">
-              YOU {wins[0]} – {wins[1]} {activePrismRoom.opponent.name}
+              P1 {p1OnlineName} {p1OnlineWins} – {p2OnlineWins} {p2OnlineName} P2
             </span>
           ) : isLocal2P ? (
             <span className="sb-tally" data-testid="prism-2p-tally" aria-label="Local 2P round wins">
@@ -1252,131 +1425,22 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
       </header>
 
       <div className={isSymmetric2P ? 'stack-body is-symmetric-2p' : 'stack-body'}>
-        <div className="stack-player-lane" data-player="1">
-          <div className="stack-stage-row">
-            <div className="stack-board-column">
-              <div className={isOnline2P || isLocal2P ? 'stack-lane-bar' : 'stack-lane-bar is-solo'}>
-                {isOnline2P || isLocal2P ? (
-                  <div className="sb-player-id">
-                    <span
-                      className="sb-slot-badge sb-slot-1"
-                      style={{ background: 'var(--prism-3)', color: 'var(--stage-well)' }}
-                      aria-hidden="true"
-                    >
-                      P1
-                    </span>
-                    <span className="sb-player-title">
-                      {isOnline2P ? netplay.clientName : 'WASD + F'}
-                    </span>
-                  </div>
-                ) : null}
-                <InlineNextPrismPill type={game.next} testId="prism-p1-next" />
-              </div>
-
-              <div
-                className={game.status === 'over' ? 'stack-board is-dissolved' : 'stack-board'}
-                data-testid="prism-p1-board"
-                role="img"
-                aria-label={`Prism Stack board, ${BOARD_WIDTH} by ${BOARD_HEIGHT}`}
-                onPointerDown={onBoardPointerDown}
-                onPointerMove={onBoardPointerMove}
-                onPointerUp={onBoardPointerUp}
-                onPointerCancel={() => {
-                  boardGestureRef.current = null;
-                }}
-              >
-                {board.map((row, y) =>
-                  row.map((cell, x) => {
-                    const key = `${x},${y}`;
-                    const isGuide = cell === null && guide1.columns.has(x);
-                    const isTick = cell === null && tickSet1.has(key);
-                    return (
-                      <div
-                        key={key}
-                        className={cellClass(cell, isGuide, isTick)}
-                        data-guide-col={isGuide ? 'true' : undefined}
-                        data-landing-tick={isTick ? 'true' : undefined}
-                      />
-                    );
-                  }),
-                )}
-                {!paused && !isReadyCheck && !isInviting && countdown > 0 ? (
-                  <div
-                    className="arcade-countdown-backdrop"
-                    data-testid="arcade-countdown"
-                    data-lang={countdownLang.id}
-                    data-phase={countdown >= 2 ? 'ready' : 'go'}
-                    role="status"
-                    aria-live="polite"
-                  >
-                    <span
-                      className="arcade-countdown-flags"
-                      data-testid="arcade-countdown-flags"
-                      aria-hidden="true"
-                    >
-                      {countdownLang.flags}
-                    </span>
-                    <span className="arcade-countdown-digit">
-                      {countdown >= 2 ? countdownLang.readyText : countdownLang.goText}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            {(isOnline2P || isLocal2P || pendingHazard1 > 0) ? (
-              <div
-                className={
-                  pendingHazard1 > 0
-                    ? 'stack-hazard-meter has-hazard'
-                    : 'stack-hazard-meter'
-                }
-                data-testid="prism-hazard-meter"
-                role="status"
-                aria-label={`${pendingHazard1} incoming hazard bars`}
-                title={`${pendingHazard1} incoming hazard bars`}
-              >
-                {Array.from({ length: BOARD_HEIGHT }, (_, idx) => {
-                  const rowFromBottom = BOARD_HEIGHT - 1 - idx;
-                  const active = rowFromBottom < pendingHazard1;
-                  return (
-                    <div
-                      key={idx}
-                      className={
-                        active ? 'stack-hazard-segment is-active' : 'stack-hazard-segment'
-                      }
-                    />
-                  );
-                })}
-              </div>
-            ) : null}
-
-            <aside className="stack-side">
-              <div className="stack-stat">
-                <span className="stack-label">Score</span>
-                <span className="stack-value" data-testid="prism-p1-score" aria-live="polite">
-                  {game.score}
-                </span>
-              </div>
-              <div className="stack-stat">
-                <span className="stack-label">Lines</span>
-                <span className="stack-value" data-testid="prism-p1-lines">{game.lines}</span>
-              </div>
-              <div className="stack-stat">
-                <span className="stack-label">Level</span>
-                <span className="stack-value" data-testid="prism-p1-level">{game.level}</span>
-              </div>
-            </aside>
-          </div>
-        </div>
-
         {isOnline2P && activePrismRoom ? (
-          <OnlineOpponentPrismLane
-            opponentName={activePrismRoom.opponent.name}
-            snapshot={opponentSnapshot}
-            roundOutcome={roundOutcome}
-          />
-        ) : isLocal2P ? (
+          myOnlineSlot === 0 ? (
+            <>
+              {localPrismLane}
+              {remotePrismLane}
+            </>
+          ) : (
+            <>
+              {remotePrismLane}
+              {localPrismLane}
+            </>
+          )
+        ) : (
+          <>
+            {localPrismLane}
+            {isLocal2P ? (
           <div className="stack-player-lane" data-player="2">
             <div className="stack-stage-row">
               <div className="stack-board-column">
@@ -1458,11 +1522,13 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
                   <span className="stack-label">Level</span>
                   <span className="stack-value" data-testid="prism-p2-level">{game2.level}</span>
                 </div>
-              </aside>
-            </div>
-          </div>
-        ) : null}
-      </div>
+                </aside>
+                </div>
+                </div>
+                ) : null}
+                </>
+                )}
+                </div>
 
       {isInviting && !isOnline2P ? (
         <div className="game-pause-backdrop">
@@ -1503,15 +1569,27 @@ export function PrismStackView({ onExit }: { onExit: () => void }) {
             <h3 className="game-pause-title">Players Ready?</h3>
             <div className="netplay-ready-roster">
               <div className="netplay-ready-row">
-                <span>YOU ({netplay.clientName})</span>
-                <span className={myReady ? 'netplay-ready-pill is-ready' : 'netplay-ready-pill'}>
-                  {myReady ? 'READY ✓' : 'Waiting…'}
+                <span>P1 (Left) · {p1OnlineName}</span>
+                <span
+                  className={
+                    (myOnlineSlot === 0 ? myReady : oppReady)
+                      ? 'netplay-ready-pill is-ready'
+                      : 'netplay-ready-pill'
+                  }
+                >
+                  {(myOnlineSlot === 0 ? myReady : oppReady) ? 'READY ✓' : 'Waiting…'}
                 </span>
               </div>
               <div className="netplay-ready-row">
-                <span>{activePrismRoom.opponent.name}</span>
-                <span className={oppReady ? 'netplay-ready-pill is-ready' : 'netplay-ready-pill'}>
-                  {oppReady ? 'READY ✓' : 'Waiting…'}
+                <span>P2 (Right) · {p2OnlineName}</span>
+                <span
+                  className={
+                    (myOnlineSlot === 1 ? myReady : oppReady)
+                      ? 'netplay-ready-pill is-ready'
+                      : 'netplay-ready-pill'
+                  }
+                >
+                  {(myOnlineSlot === 1 ? myReady : oppReady) ? 'READY ✓' : 'Waiting…'}
                 </span>
               </div>
             </div>

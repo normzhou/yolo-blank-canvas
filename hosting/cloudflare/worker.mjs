@@ -486,15 +486,18 @@ export class NetplayHub {
       const prev = this.socketMeta.get(sourceWs) || {clientId, lastSeq: 0, lastInputAt: now};
       prev.clientId = clientId;
       if (typeof body.afterSeq === 'number' && body.afterSeq > prev.lastSeq) prev.lastSeq = body.afterSeq;
-      const isUserInput =
-        action !== 'heartbeat' &&
-        action !== 'poll' &&
-        !(action === 'room_event' && (body.kind === 'prism_state' || body.kind === 'starlight_state'));
+      // Live board-change room events (`prism_state`/`starlight_state` are digest-deduplicated on the client)
+      // and active room membership count as live play so 90s idle cleanup NEVER kills an active 2P match (#448).
+      const inActiveRoom = Boolean(
+        player.roomId && this.rooms.has(player.roomId),
+      ) || this.kartRooms.getRoomMemberIds().has(clientId);
+      const isUserInput = (action !== 'heartbeat' && action !== 'poll') || inActiveRoom;
       if (isUserInput || !prev.lastInputAt) {
         prev.lastInputAt = now;
       } else if (now - prev.lastInputAt > SOCKET_INACTIVITY_TTL_MS) {
-        await this.webSocketClose(sourceWs);
-        return {status: 200, payload: this.snapshot(clientId, 0)};
+        const lastSeq = prev.lastSeq || 0;
+        await this.webSocketClose(sourceWs, 1000);
+        return {status: 200, payload: this.snapshot(clientId, lastSeq)};
       }
       this.setSocketMeta(sourceWs, prev);
     }
