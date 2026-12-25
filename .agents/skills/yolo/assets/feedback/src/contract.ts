@@ -1,8 +1,9 @@
 import { LIBRARY_VERSION } from './version.js';
+import type {AccountProfile} from './profile.mjs';
 export { LIBRARY_VERSION };
 export const API = 'yolo-work-api-v1';
 export type Phase = 'staged' | 'writing' | 'sent' | 'rejected';
-export interface Principal { issuer: string; subject: string; emailVerified: boolean }
+export interface Principal { issuer: string; subject: string; emailVerified: boolean; email?: string }
 export interface Statement {
   bind(...values: unknown[]): Statement;
   first<T = Record<string, unknown>>(): Promise<T | null>;
@@ -29,7 +30,7 @@ export interface Form {
 }
 export interface Session {
   api: typeof API; libraryVersion: string; owner: string; forms: Form[];
-  visibility: 'public' | 'private'; capabilities: string[];
+  visibility: 'public' | 'private'; capabilities: string[]; viewer?: AccountProfile;
 }
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const exact = (value: unknown, keys: string[]): value is Record<string, unknown> =>

@@ -2,7 +2,7 @@
 
 The client adapter and qualified private operator workflow are available for implementation and preparation. **Live shared login and production migration still require the actual operator handoff.** Keep deployed gateway/Access/Tunnel/origin guards, private-route verified identity and the Google button display-only until the current request confirms live readiness. Installation supplies no account/namespace/deployment authority and changes no adopted pin automatically.
 
-The portable client code is unchanged from alpha.32; an already accepted integration needs no duplicate repair, local test run or separate Google login. This preview adds the identified infrastructure/deployment/recovery source handoff. New clients can use the complete local example below before accounts or DNS are ready.
+Existing email-only integrations remain compatible. Review actual copied adapter/wrapper and schema changes when adopting optional account display; a bundle update alone does not update the deployed app. New clients can use the complete local example below before accounts or DNS are ready.
 
 ## Responsibilities and protocol
 
@@ -10,7 +10,7 @@ YOLO Dev owns general Google-backed login at `https://login.yolo-dev.ai`, centra
 
 The `yolo-client-identity-v1` adapter verifies the registered-app OIDC code exchange through maintained oauth4webapi, including signature, issuer/audience, PKCE/state/nonce, expiry and one-use browser state. It supplies `null` or `{issuer, subject, email, emailVerified:true}` to app-owned server code. Use `(issuer, subject)` as the identity key; verified email may change. Browser flags, an email matching your list, a Google-shaped button, caller headers and machine-origin credentials cannot establish this principal.
 
-Browser handles are opaque and app-specific host-only Secure/HttpOnly cookies; D1 stores hashes. Local app sessions expire absolutely after one hour without renewal; unfinished login state after five minutes. These are our policy, not provider quotas. Proofs/upstream access tokens are discarded. App logout ends this app session; central/global logout does not automatically terminate independent app sessions. Storage failure returns unavailable, never a fabricated identity.
+Browser handles are opaque and app-specific host-only Secure/HttpOnly cookies; D1 stores hashes. Local app sessions use a seven-day sliding idle timeout capped at a thirty-day absolute maximum lifetime from initial sign-in, refreshing D1 `expires` and re-issuing the cookie at most once per hour on active non-login/logout/WebSocket requests via conditional `UPDATE` on `(handle_hash, app, issued, expires)` (no schema migration required; existing one-hour rows extend seamlessly within the cap). Unfinished login state lasts five minutes. Custom wrappers calling `identify` directly should pass `state.setCookie` to `secured(response, state.setCookie)`. These are our policy, not provider quotas. Proofs/upstream access tokens are discarded. App logout ends this app session; central/global logout does not automatically terminate independent app sessions. Storage failure returns unavailable, never a fabricated identity.
 
 ## Start in a new local directory
 
@@ -70,3 +70,20 @@ Before actionable account/setup/deployment guidance, follow these official links
 - [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [D1 limits](https://developers.cloudflare.com/d1/platform/limits/).
 - [Google OIDC](https://developers.google.com/identity/openid-connect/openid-connect), [OIDC Core](https://openid.net/specs/openid-connect-core-1_0.html), [oauth4webapi](https://github.com/panva/oauth4webapi).
 - For the existing Oracle stack use the [hosting reference](app-hosting.md) and its linked live OCI catalog; no new account/VM/bootstrap is required to implement this adapter locally.
+
+## Optional account display
+
+Existing clients keep `openid email`. For names/photos, include `profile` in the
+existing canonical hosting change request; the operator enables that client scope
+and keeps first-use consent accurate. No new Google account or broader Google API
+permission is needed. Follow current [OIDC profile claims](https://developers.google.com/identity/openid-connect/openid-connect).
+
+For an existing app database, inspect `PRAGMA table_info(app_session)` and apply
+`assets/client-identity/profile.sql` once only if the column is absent, through
+its normal backup/migration route. Fresh `schema.sql` already includes it. After
+operator readiness and schema verification, set `CLIENT_PROFILE_ENABLED=true`.
+Keep it off until both are ready; old sessions fall back to email until a new login.
+The adapter returns optional `state.profile` separately from `state.identity`.
+With `createClientApp`, the callback remains `(request, env, principal, signal, context)`; its optional fifth argument carries `context.profile` without changing the principal or signal. Pass `{principal, profile:context.profile, signal}` to feedback; custom wrappers using `identify` can pass `state.profile` directly.
+keep authorization/backend identity unchanged. Allow intended Google picture hosts
+in the app image CSP or retain initials fallback. No profile data goes to GitHub.

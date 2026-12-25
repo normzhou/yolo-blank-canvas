@@ -80,6 +80,34 @@ Only these fields are accepted. App/installation IDs are positive exact JSON int
 
 Use [operator preflight](checker.md#operator-app-preflight) for explicit private access verification. Default App checks leave remote work/release evidence unverified instead of invoking personal `gh`. Preflight does not establish execution, isolation or qualification.
 
+### Project setting
+
+Bundles declaring `projects: "github-projects-v1"` support optional `projects`.
+Absence leaves Projects disabled. The exact eight-field shape is:
+
+```json
+{
+  "schema": "github-projects/v1",
+  "profile": "personal-owner-v1",
+  "owner": "OBSERVED_USER_LOGIN",
+  "owner_id": 123,
+  "project_number": 4,
+  "project_id": "OBSERVED_PROJECT_NODE_ID",
+  "repository_id": 456,
+  "acceptance": ["IDENTIFIED_ACCEPTED_SETUP_REFERENCE"]
+}
+```
+
+IDs/numbers are positive exact JSON integers up to 9007199254740991; node ID is
+GitHub's observed opaque ID. Owner is a recognized maintainer and the selected
+personal user; Project is private/open. Acceptance is 1–32 nonempty references.
+These are metadata, never authority or credentials. Keep tokens, private config
+paths and secrets out of the record. Preserve identity and acceptance across
+upgrade; older pins require explicit migration before using this setting.
+Follow [Project setup and recovery](projects.md) for live verification, writes,
+missing access and unsupported profiles. The helper's optional feature status
+does not change core qualification.
+
 ### Release bindings
 
 Bundles declaring `release_convention: "semver-v1"` require `verification.release`:

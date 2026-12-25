@@ -27,7 +27,7 @@ interface Config {
   worker?: { subject: string; expiresAt: number; trackingPublish?: boolean };
   tracking?: TrackingConfig;
 }
-interface Context { principal?: Principal | null; signal?: AbortSignal; workRead?: boolean }
+interface Context { principal?: Principal | null; profile?: unknown; signal?: AbortSignal; workRead?: boolean }
 /** One app-owned bridge. Mount worker routes inside the existing transport guard, before interactive login. */
 export function createWorkBridge(config: Config) {
   const legacy = createFeedbackBridge(config),reads=conditionalReads();

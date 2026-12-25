@@ -2,6 +2,18 @@
 
 Use the executable from the selected YOLO publication, outside the immutable skill folder. Installation, release selection and checking need no Python or Go runtime. Git remains required; remote observation/selection uses existing authorized `gh`. A newer tool cannot change an active pin. Earlier pins retain their own tooling.
 
+## Optional Projects
+
+Compatible pins expose `projects check <target> [--offline]` for read-only
+personal-owner L1 identity/current-work membership observation. Ordinary checks
+report it separately without changing core readiness. See [Project setup,
+limits, states and recovery](projects.md); no mutation command, credential setup
+or execution permission is supplied.
+
+## Worker environment
+
+Identified publications include `worker check|ensure` for the qualified Linux ARM64 worker profile. Follow [worker setup/check/repair](worker-environment.md); these commands never provide App execution, inference or L2 activation. The publisher binary binds its exact matching skill manifest.
+
 ## Operator App preflight
 
 Compatible publications offer explicit `app verify --config <private-json> <repo>` for the operator-owned App [setup and access check](operator-app.md). It issues/revokes a temporary metadata-only credential, keeps private inputs outside the target, and provides no worker/publication route or token export. Default checks remain read-only and never switch App declarations to personal `gh` access. A preflight success is not execution readiness or qualification.

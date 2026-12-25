@@ -7,6 +7,14 @@ const data=async response=>({status:response.status,body:await response.json()})
 test('verified principal, owner/origin binding, schema and private-route denial precede repository access',()=>withFixture(async f=>{
   for(const principal of [null,{...alice,emailVerified:false},{...alice,subject:'outsider'}]) assert.equal((await f.request('/api/session',{principal})).status,403);
   assert.equal((await f.request('',{principal:null})).status,401);
+  const {accountLabel,accountProfile}=await import('./src/profile.mjs');
+  assert.equal(accountLabel({name:'Display',givenName:'First',familyName:'Last',email:'mail@example.invalid'}),'Display');
+  assert.equal(accountLabel({name:' ',givenName:'First',familyName:'Last',email:'mail@example.invalid'}),'First Last');
+  assert.equal(accountLabel({email:'mail@example.invalid'}),'mail@example.invalid');
+  assert.equal(accountProfile({picture:'javascript:alert(1)'}),undefined);
+  const profile={name:'Profile <b>Person</b>',picture:'https://lh3.googleusercontent.com/avatar',roles:['admin']};
+  const mine=await f.bridge.fetch(new Request(f.env.PUBLIC_ORIGIN+'/feedback/api/session'),f.env,{principal:{...alice,email:'mail@example.invalid'},profile});
+  const current=await mine.json();assert.deepEqual(current.viewer,{name:profile.name,picture:profile.picture,email:'mail@example.invalid'});assert.equal(f.calls.length,0,'Account display adds no provider lookup');
   const input=submission();
   for(const headers of [{'Origin':'https://evil.test'},{'Origin':'null'},{'Content-Type':'text/plain'},{'X-Feedback-Owner':await f.owner(bob)}])assert.ok([403,409].includes((await f.request('/api/requests',{method:'POST',body:input,headers})).status));
   for(const body of [{...input,repository:'other/repo'},{...input,input:{message:'',labels:['yolo:control']}},{...input,template:'yolo.hosting'},{...input,input:{message:'a'.repeat(4001)}},{...input,id:'not-a-uuid'},{...input,id:[input.id]}])assert.equal((await f.request('/api/requests',{method:'POST',body})).status,400);

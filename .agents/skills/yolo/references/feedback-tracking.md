@@ -1,8 +1,9 @@
 # Optional feedback tracking foundation
 
 Use only when the configured bridge advertises `tracking: yolo-tracking-v1`
-and the relevant capability. This source foundation supplies API/CLI operations;
-the personal/shared browser views and live rollout are separate delivery work.
+and the relevant capability. The released package includes the API/CLI plus
+capability-gated **My requests** progress and read-only **Work** browser views;
+the live rollout, app permission policy and client deployment remain separate.
 A package/skill update supplies neither a role grant nor runtime activation.
 
 ## Enable explicitly
@@ -17,7 +18,8 @@ is unchanged; with no publication grant, old worker credentials cannot publish.
 For managed hosting, the operator enables `tracking: true` and the selected
 `worker.trackingPublish: true` in the existing registered app. The client's
 same-origin `createManagedWorkBridge` must supply its own `authorizeWork` callback;
-absent that callback it supplies no shared-work permission. The adapter reconstructs
+absent that callback it supplies no shared-work permission and does not advertise
+`work:read` or fetch the Work view. The adapter reconstructs
 the assertion after verified identity/app policy; browser headers cannot grant it.
 Neither a new Google signup nor new provider account/key is inherent. Use the
 existing canonical change request and keep publisher credentials on the service.

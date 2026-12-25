@@ -10,7 +10,7 @@
   "engines": {
     "node": ">=24"
   },
-  "version": "0.1.0-alpha.57",
+  "version": "0.1.0-alpha.63",
   "description": "Client-owned feedback UI and bounded L1 work bridge",
   "exports": {
     ".": {

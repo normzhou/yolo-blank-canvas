@@ -3,7 +3,7 @@ import { type HostedMountOptions } from './hosted.js';
 import { type MountOptions } from './browser.js';
 export declare function useFeedback(root: RefObject<HTMLElement>, options: MountOptions): import("react").MutableRefObject<{
     open(next?: {
-        view?: 'new' | 'requests' | 'thread';
+        view?: 'new' | 'requests' | 'thread' | 'work';
         template?: string;
         requestId?: string;
         context?: {
@@ -15,7 +15,7 @@ export declare function useFeedback(root: RefObject<HTMLElement>, options: Mount
 } | null>;
 export declare function useFeedbackLauncher(root: RefObject<HTMLElement>, options: MountOptions): import("react").MutableRefObject<{
     open(next?: {
-        view?: 'new' | 'requests' | 'thread';
+        view?: 'new' | 'requests' | 'thread' | 'work';
         template?: string;
         requestId?: string;
         context?: {

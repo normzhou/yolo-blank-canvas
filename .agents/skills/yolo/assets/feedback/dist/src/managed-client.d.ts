@@ -17,6 +17,7 @@ export declare function createManagedWorkBridge(config: {
 }): {
     fetch(request: Request, env: ManagedClientEnvironment, context?: {
         principal?: Principal | null;
+        profile?: unknown;
         signal?: AbortSignal;
     }): Promise<Response | null>;
 };

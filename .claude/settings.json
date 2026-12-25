@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1 claude-code",
+            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976 claude-code",
             "timeout": 8,
             "type": "command"
           }
@@ -15,7 +15,7 @@
       {
         "hooks": [
           {
-            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1 claude-code",
+            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976 claude-code",
             "timeout": 8,
             "type": "command"
           }
@@ -26,7 +26,7 @@
       {
         "hooks": [
           {
-            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1 claude-code",
+            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976 claude-code",
             "timeout": 8,
             "type": "command"
           }
@@ -37,7 +37,7 @@
       {
         "hooks": [
           {
-            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1 claude-code",
+            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976 claude-code",
             "timeout": 8,
             "type": "command"
           }
@@ -48,7 +48,7 @@
       {
         "hooks": [
           {
-            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1 claude-code",
+            "command": "sh \"$(git rev-parse --show-toplevel)/.agents/skills/yolo/assets/activity-observer.sh\" 9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976 claude-code",
             "timeout": 8,
             "type": "command"
           }
