@@ -35,8 +35,8 @@ export function createClientApp(application){return {async fetch(request,env){
       headers.set('x-yolo-app-identity',await signBackendIdentity(clean,state.config,env.APP_IDENTITY_SECRET,state.identity,expiry));
       headers.set('cf-access-client-id',env.BACKEND_ACCESS_CLIENT_ID);headers.set('cf-access-client-secret',env.BACKEND_ACCESS_CLIENT_SECRET);
       headers.set('x-forwarded-host',new URL(origin).host);headers.set('x-forwarded-proto','https');
-      return secured(await withinDeadline(expiry,async signal=>cleanResponse(await fetch(new Request(target,new Request(clean,{headers,redirect:'manual',signal}))),backend.origin,origin)));
+      return secured(await withinDeadline(expiry,async signal=>cleanResponse(await fetch(new Request(target,new Request(clean,{headers,redirect:'manual',signal}))),backend.origin,origin)),state.setCookie);
     }
-    return secured(await withinDeadline(deadline,signal=>settleBy(deadline,()=>application(clean,env,state.identity,signal))));
+    return secured(await withinDeadline(deadline,signal=>settleBy(deadline,()=>application(clean,env,state.identity,signal,{profile:state.profile}))),state.setCookie);
   }catch{return failure(503,'Application unavailable');}
 }};}

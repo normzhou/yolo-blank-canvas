@@ -147,14 +147,25 @@ export class NetplayHub {
         const [handle_hash, app] = params;
         const deleted = this.appSessions.delete(`${app}:${handle_hash}`);
         if (deleted) mutated = true;
-        results.push({success: true});
+        results.push({success: true, meta: {changes: deleted ? 1 : 0}});
       } else if (sql.startsWith('INSERT INTO app_session')) {
-        const [handle_hash, app, subject, email, issued, expires] = params;
+        const [handle_hash, app, subject, email, issued, expires, profile = null] = params;
         this.appSessions.set(`${app}:${handle_hash}`, {
-          handle_hash, app, subject, email, issued, expires,
+          handle_hash, app, subject, email, issued, expires, profile,
         });
         mutated = true;
-        results.push({success: true});
+        results.push({success: true, meta: {changes: 1}});
+      } else if (sql.startsWith('UPDATE app_session SET expires=?')) {
+        const [nextExpires, handle_hash, app, issued, prevExpires] = params;
+        const key = `${app}:${handle_hash}`;
+        const row = this.appSessions.get(key);
+        if (row && row.issued === issued && row.expires === prevExpires) {
+          this.appSessions.set(key, {...row, expires: nextExpires});
+          mutated = true;
+          results.push({success: true, meta: {changes: 1}});
+        } else {
+          results.push({success: true, meta: {changes: 0}});
+        }
       } else if (sql.startsWith('INSERT INTO app_login')) {
         const [state_hash, browser_hash, app, verifier, nonce, expires] = params;
         this.appLogins.set(`${app}:${state_hash}`, {
@@ -981,8 +992,8 @@ function createDurableObjectAppDb(env) {
               return res[0] ?? null;
             },
             async run() {
-              await execStatements([{sql, params}]);
-              return {success: true};
+              const res = await execStatements([{sql, params}]);
+              return res[0] ?? {success: true, meta: {changes: 0}};
             },
           };
         },
@@ -1103,7 +1114,7 @@ export default {
                 {status: 'completed'},
                 {
                   headers: {
-                    'set-cookie': `${sessionCookieName}=${row.session_token}; Max-Age=3600; Path=/; Secure; HttpOnly; SameSite=Lax`,
+                    'set-cookie': `${sessionCookieName}=${row.session_token}; Max-Age=604800; Path=/; Secure; HttpOnly; SameSite=Lax`,
                   },
                 },
               ),
@@ -1113,6 +1124,8 @@ export default {
         }
 
         let principal = null;
+        let viewer = undefined;
+        let refreshCookie = undefined;
         if (
           url.pathname.startsWith('/auth/yolo/') ||
           (url.pathname.startsWith('/yolo/api/v1') && !url.pathname.startsWith('/yolo/api/v1/worker/'))
@@ -1143,9 +1156,12 @@ export default {
             return authState.response;
           }
           principal = authState.identity ?? null;
+          viewer = authState.profile;
+          refreshCookie = authState.setCookie;
         }
-        const res = await managedFeedback.fetch(normalizedReq, envWithDb, {principal, signal});
-        return res ?? failure(404, 'Not found');
+        const res = await managedFeedback.fetch(normalizedReq, envWithDb, {principal, viewer, signal});
+        if (!res) return failure(404, 'Not found');
+        return refreshCookie ? secured(res, refreshCookie) : res;
       });
     }
     if (url.pathname === '/api/netplay') {
