@@ -3,12 +3,12 @@
   "protocol": {
     "format": "github-v1",
     "repository": "https://github.com/normzhou/yolo-dev",
-    "revision": "f9ceb59e5bb6c5e38b01208ef68903b0ffc53664",
+    "revision": "8075b0c13021334413f01e2a18904b04c3f629a6",
     "source": "skills/yolo/references/protocol.md",
     "inputs": [
       {
         "path": ".yolo/governance/ARCHITECTURE.md",
-        "sha256": "0940da210da49771405244ce26427598a85bddb11505bb5f1ed79fc9e8cb2464",
+        "sha256": "e9b5349031816f5832b0b34869a195bf0eaf97046f703278e96915ad951d5dec",
         "selection": "Adoption levels through Product source and applied adoption"
       },
       {
@@ -18,7 +18,7 @@
       },
       {
         "path": "specs/activities.md",
-        "sha256": "51ae46d487cc311d58b6077020bef3a54cdef6a445e0145ed81fe1d44b6810e2",
+        "sha256": "7ecdc0d16c246766024a5b8a27dd08f82f76f2787c6f46ea8ab2d2bb7c0bc069",
         "selection": "whole document"
       },
       {
@@ -28,7 +28,7 @@
       },
       {
         "path": "specs/issue-management.md",
-        "sha256": "28cd91fadff652c4cb7df4f553724cae25d241dcac76e70909cfe8e0279124f1",
+        "sha256": "c1e5b3033586502b35c9674647c1463882788bedbbf67af8c62523a95624a7b1",
         "selection": "whole document"
       },
       {
@@ -58,7 +58,7 @@
       },
       {
         "path": "specs/adoption-records.md",
-        "sha256": "3a909f16f0a164a6974f5107568b624e852cc0a0e37c0a1f159f4ecdcbba69fd",
+        "sha256": "a8295276b180cc95c13da24ace474b1b6c9ccf5786256bfcd6da35d71b64bdd6",
         "selection": "whole document"
       },
       {
@@ -68,7 +68,7 @@
       },
       {
         "path": "specs/request-interface.md",
-        "sha256": "05fbd451292f1f896f203073bcfe9f102d9e2caf21e7c3fab25e2b1694a7d86f",
+        "sha256": "665c2e4bf750ed6141eb742e63721f5dcad3d42e38725c5148bc3ef8cfd1680e",
         "selection": "whole document"
       },
       {
@@ -88,7 +88,7 @@
       },
       {
         "path": "specs/issue-delivery.md",
-        "sha256": "b7da78014c6510d0dfbce552ddd473b502bbb507983218593c95c021ca7eb89f",
+        "sha256": "f792f88d8ae04cf046431041f9e012538b97d5dac689bed1e13a948ca5e31b46",
         "selection": "whole document"
       },
       {
@@ -108,12 +108,12 @@
       },
       {
         "path": "VERSION",
-        "sha256": "c547fcb7e1755ea53fdb441d7d6ab663dea84adf2bad909bf3085f765a0b5bac",
+        "sha256": "4f7f61e7efd0d3c25460de26fe549d97b4792c87f023cbd3673fbe0026c6d6ae",
         "selection": "whole document"
       }
     ],
     "path": ".yolo/protocol.md",
-    "sha256": "330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1"
+    "sha256": "9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976"
   },
   "target": {
     "repository": "normzhou/yolo-blank-canvas",
@@ -152,9 +152,9 @@
     ],
     "skill": {
       "path": ".agents/skills/yolo",
-      "revision": "1c059ea019cb80d1c23769bd6a83a3ac81fb9192",
-      "release": "v0.1.0-alpha.57",
-      "manifest_sha256": "a2b22ea7cd985e287f720982efca0d1e7a785ef90a84beb6841698ddede7e6ad"
+      "revision": "59507f1d8f6c8ae67a7e0c243f3dafad057772fa",
+      "release": "v0.1.0-alpha.63",
+      "manifest_sha256": "f9f15652dde1324276f8e30bdc85537b4e6d89762ac8f6d9f0c375cff368f982"
     },
     "observed_sessions": [
       {
@@ -210,6 +210,12 @@
         "observed_at": "2026-11-10",
         "evidence": ".yolo/reports/checkpoint-review-2026-11-10.json harness.loading_evidence",
         "note": "Fresh gemini-cli 0.67.0 session loaded GEMINI.md/AGENTS.md, .agents/skills/yolo/SKILL.md, .yolo/adoption.json, .yolo/protocol.md (v0.1.0-alpha.57), and governing docs without maintainer rebriefing; ran read-only yolo-check ., reconciled GitHub issues (#330, #236, #242) and managed-feedback bridge state, uncovered and fixed three real regressions in #339 (Ctrl+K over Panel, Markdown anchor stability across pointerdown audio unlock, and standalone npx tarball library-assets packaging), shipped v0.37.4 (11/11 e2e:verify-release), and published the 319-commit 2026-11-10 checkpoint review."
+      },
+      {
+        "harness": "gemini-cli",
+        "observed_at": "2026-12-25",
+        "evidence": ".yolo/reports/upgrade-alpha63-proposal.json",
+        "note": "Upgraded YOLO Dev pin from v0.1.0-alpha.57 to v0.1.0-alpha.63 (publication 59507f1d8f6c8ae67a7e0c243f3dafad057772fa) under explicit maintainer direction, installed verified skill and observer bindings, and scheduled separate app integration upgrade for identity-client.mjs and yolo-feedback."
       }
     ],
     "original_selection": {
@@ -650,6 +656,17 @@
         ".yolo/reports/upgrade-alpha57-proposal.json",
         "Maintainer direction in this authenticated harness session (2026-11-01): '/yolo upgrade preview'.",
         "Delivered setup validated with the alpha.57 executable: structure.status pass; protocol 330c1c667db5fde248e6818d3a081a49b40ce74eb351899d3f4d60e9283942b1; manifest a2b22ea7cd985e287f720982efca0d1e7a785ef90a84beb6841698ddede7e6ad; 175/175 files."
+      ]
+    },
+    {
+      "from": "f9ceb59e5bb6c5e38b01208ef68903b0ffc53664",
+      "to": "8075b0c13021334413f01e2a18904b04c3f629a6",
+      "effective_commit": "17ed38b1014a8a8ff568a6f03d7793811c663024",
+      "evidence": [
+        "https://github.com/normzhou/yolo-blank-canvas/issues/undefined",
+        ".yolo/reports/upgrade-alpha63-proposal.json",
+        "Maintainer direction in authenticated harness session (2026-12-25): /yolo upgrade preview.",
+        "Delivered setup validated with v0.1.0-alpha.63 executable: protocol 9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976; manifest f9f15652dde1324276f8e30bdc85537b4e6d89762ac8f6d9f0c375cff368f982."
       ]
     }
   ],

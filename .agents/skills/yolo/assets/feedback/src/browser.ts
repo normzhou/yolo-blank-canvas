@@ -1,6 +1,8 @@
 export { LIBRARY_VERSION } from './version.js';
 import { API, UUID, type Session, type Form } from './contract.js';
 import { animateYoloMark, renderMark } from './brand.mjs';
+import {accountProfile,accountLabel} from './profile.mjs';
+const TRACKING='yolo-tracking-v1';
 export interface MountOptions {
   app: { id: string; name: string; version?: string }; apiBase?: string; stylesheet?: string;
   onLogin?: () => void; onLogout?: () => void | Promise<void>; onOpenChange?: (open: boolean) => void;
@@ -17,6 +19,9 @@ interface Thread extends Summary {
   checkedAt?: number;
   status: RequestStatus | null;
 }
+interface WorkCard { title: string; summary: string; next: string; stage: string; state: string; delivery: {state:string;version?:string;verifiedAt?:number} | null; milestones: { at: number; text: string }[]; updated?: number; checkedAt?: number }
+interface WorkBoard { work: WorkCard[]; next: string | null; checkedAt: number; needsReconciliation: boolean }
+interface TrackingProgress { decision: string; interpretation: string; reason: string; next: string; coverage: { scope: string; disposition: string; work: WorkCard | null }[]; updated?: number; needsReconciliation?: boolean }
 /** Mount only in the supplied root. No API access or write occurs before open(). */
 export function mountFeedback(root: HTMLElement, options: MountOptions) {
   return createFeedback(root, options, false);
@@ -35,12 +40,14 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
   if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } });
   const host = document.createElement(tag), shadow = host.shadowRoot!;
   root.append(host);
-  shadow.innerHTML = `<link rel="stylesheet"><dialog aria-labelledby="feedback-heading"><header><div><h2 id="feedback-heading">Feedback</h2></div><div class="header-actions"><button type="button" class="refresh" data-refresh hidden aria-label="Refresh" title="Check for new replies and status updates"></button><button type="button" class="signout" data-logout hidden>Sign out</button><button type="button" data-close autofocus aria-label="Close feedback">✕</button></div></header><nav hidden aria-label="Feedback navigation"><button type="button" class="back" data-history aria-label="Back to My requests">← My requests</button></nav><p class="notice" role="status" aria-live="polite"></p><section class="signin" hidden aria-labelledby="signin-title">${renderMark({decorative:true})}<h3 id="signin-title">Good ideas start here.</h3><p data-signin-copy>Sign in to share an idea, report a problem, or pick up a conversation.</p><button class="signin-action" type="button" data-login hidden>Continue with Google</button><button type="button" data-retry hidden>Try again</button><p class="signin-note">A little feedback can set things in motion.</p></section><main></main></dialog>`;
-  shadow.querySelector('link')!.href = stylesheet.href;
+  shadow.innerHTML = `<link rel="stylesheet"><dialog aria-labelledby="feedback-heading"><header><div><h2 id="feedback-heading">Feedback</h2><div class="account" data-account hidden></div></div><div class="header-actions"><button type="button" class="refresh" data-refresh hidden aria-label="Refresh" title="Check for new replies and status updates"></button><button type="button" class="signout" data-logout hidden>Sign out</button><button type="button" data-close autofocus aria-label="Close feedback">✕</button></div></header><nav hidden aria-label="Feedback navigation"><button type="button" class="back" data-history aria-label="Back to My requests">← My requests</button><button type="button" data-work hidden>Work →</button></nav><p class="notice" role="status" aria-live="polite"></p><section class="signin" hidden aria-labelledby="signin-title">${renderMark({decorative:true})}<h3 id="signin-title">Good ideas start here.</h3><p data-signin-copy>Sign in to share an idea, report a problem, or pick up a conversation.</p><button class="signin-action" type="button" data-login hidden>Continue with Google</button><button type="button" data-retry hidden>Try again</button><p class="signin-note">A little feedback can set things in motion.</p></section><main></main></dialog>`;
+  // Set the fetch mode before href can start a stylesheet request.
   if(stylesheet.origin!==location.origin||hostedStyle)shadow.querySelector('link')!.crossOrigin='anonymous';
+  shadow.querySelector('link')!.href = stylesheet.href;
   const dialog = shadow.querySelector('dialog')!, main = shadow.querySelector('main')!, status = shadow.querySelector('.notice')!;
   const login = shadow.querySelector<HTMLButtonElement>('[data-login]')!, logout = shadow.querySelector<HTMLButtonElement>('[data-logout]')!;
   const entry = shadow.querySelector<HTMLElement>('.signin')!, navigation = shadow.querySelector<HTMLElement>('nav')!, heading = shadow.querySelector<HTMLElement>('h2')!;
+  const backButton = shadow.querySelector<HTMLButtonElement>('[data-history]')!, workButton = shadow.querySelector<HTMLButtonElement>('[data-work]')!;
   const entryTitle = shadow.querySelector<HTMLElement>('#signin-title')!, entryCopy = shadow.querySelector<HTMLElement>('[data-signin-copy]')!, retry = shadow.querySelector<HTMLButtonElement>('[data-retry]')!;
   if (options.onLogin) login.textContent = 'Sign in';
   let launcher: HTMLButtonElement | undefined, loginForm: HTMLFormElement | undefined;
@@ -67,12 +74,19 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
   let prefetchTimer:ReturnType<typeof setTimeout>|undefined,prefetching:object|undefined;
   const prefetched=new Set<string>();
   const cancelPrefetch=()=>{clearTimeout(prefetchTimer);prefetchTimer=undefined;};
-  function setView(next: 'new' | 'requests' | 'thread') {
+  function setView(next: 'new' | 'requests' | 'thread' | 'work') {
     cancelPrefetch();main.removeAttribute('aria-busy');
     screenRevision++; if (next !== view) main.scrollTop = 0; view = next; main.dataset.view = next; notice('');
-    heading.textContent = next === 'new' ? 'Share feedback' : next === 'requests' ? 'My requests' : 'Conversation';
+    heading.textContent = next === 'new' ? 'Share feedback' : next === 'requests' ? 'My requests' : next === 'work' ? 'Work' : 'Conversation';
     shadow.querySelector<HTMLButtonElement>('[data-refresh]')!.hidden = next === 'new';
-    navigation.hidden = next === 'requests';
+    syncNavigation();
+  }
+  function hasCapability(name: string) { return !!session && Array.isArray(session.capabilities) && session.capabilities.includes(name); }
+  function syncNavigation() {
+    const work = hasCapability('work:read');
+    navigation.hidden = !session || (view === 'requests' && !work);
+    backButton.hidden = view === 'requests';
+    workButton.hidden = view !== 'requests' || !work;
   }
   const phaseLabel = (phase: string) => phase === 'sent' ? 'Submitted' : phase === 'rejected' ? 'Not submitted' : 'Awaiting confirmation';
   function progress(item:Summary){
@@ -117,8 +131,21 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
     location.reload();
   } : undefined);
   let signingOut = false;
+  const account = shadow.querySelector<HTMLElement>('[data-account]')!;
+  function clearAccount() {account.hidden=true;account.replaceChildren();account.removeAttribute('aria-label');delete account.dataset.profile;}
+  function showAccount(current:Session) {
+    const profile=accountProfile(current.viewer);
+    if(!profile){clearAccount();return;}
+    const key=JSON.stringify([current.owner,profile]);if(account.dataset.profile===key)return;
+    account.replaceChildren();account.dataset.profile=key;account.hidden=false;
+    const label=accountLabel(profile),avatar=document.createElement('span'),initials=document.createElement('span');
+    avatar.className='avatar';initials.textContent=(label.includes('@')?label[0]:label.split(/\s+/).slice(0,2).map(v=>v[0]).join(''))?.toLocaleUpperCase()??'';
+    avatar.append(initials);
+    if(profile.picture){const image=document.createElement('img');image.alt='';image.referrerPolicy='no-referrer';image.crossOrigin='anonymous';image.width=image.height=28;image.onerror=()=>{image.remove();};image.src=profile.picture;avatar.append(image);}
+    const name=document.createElement('span');name.className='account-name';name.textContent=label;name.title=label;account.setAttribute('aria-label','Signed in as '+label);account.append(avatar,name);
+  }
   let session: Session | undefined, selected: string | undefined, formId: string | undefined;
-  let view: 'new' | 'requests' | 'thread' = 'new', destroyed = false, epoch = 0, contextPage = '';
+  let view: 'new' | 'requests' | 'thread' | 'work' = 'new', destroyed = false, epoch = 0, contextPage = '';
   let abort = new AbortController(), previousFocus: Element | null = null;
   const drafts: Record<string, Draft> = {};
   const notice = (value: string) => { status.textContent = value; };
@@ -126,6 +153,7 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
   function load<T>(name: string): T | undefined { try { const value = sessionStorage.getItem(storageKey(name)); return value ? JSON.parse(value) : undefined; } catch { return undefined; } }
   function save(name: string, value: unknown) { try { sessionStorage.setItem(storageKey(name), JSON.stringify(value)); } catch { notice('Draft storage is unavailable. Keep this page open until sending is confirmed.'); } }
   function showEntry(code?: string) {
+    clearAccount();
     entry.hidden = false; navigation.hidden = heading.hidden = true;
     shadow.querySelector<HTMLButtonElement>('[data-refresh]')!.hidden = true;
     main.replaceChildren();main.removeAttribute('aria-busy'); notice('');
@@ -143,13 +171,83 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
       ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }) });
     const value = await response.json();
     if (!response.ok) {
-      if (started === epoch && !destroyed && dialog.open && ([401, 403].includes(response.status) || (response.status === 409 && value.code !== 'visibility_changed'))) { epoch++;screenRevision++;abort.abort();abort=new AbortController();main.replaceChildren();cancelPrefetch();prefetched.clear(); for (const key of Object.keys(drafts)) delete drafts[key]; session = undefined; selected = undefined; view = 'new'; if (!destroyed && dialog.open) showEntry(value.code); }
+      if (started === epoch && !destroyed && dialog.open && (response.status === 401 || (response.status === 403 && value.code !== 'tracking_unavailable') || (response.status === 409 && value.code !== 'visibility_changed'))) { epoch++;screenRevision++;abort.abort();abort=new AbortController();main.replaceChildren();cancelPrefetch();prefetched.clear(); for (const key of Object.keys(drafts)) delete drafts[key]; session = undefined; selected = undefined; view = 'new'; if (!destroyed && dialog.open) showEntry(value.code); }
       throw Object.assign(new Error(value.error ?? 'Feedback unavailable. Keep your saved draft.'), {code: value.code, status: response.status});
     }
     return value;
   }
   const node = <K extends keyof HTMLElementTagNameMap>(tag: K, label?: string) => { const element = document.createElement(tag); if (label) element.textContent = label; return element; };
   function button(label: string, action: () => void | Promise<void>) { const b = node('button', label); b.type = 'button'; b.addEventListener('click', () => { Promise.resolve(action()).catch(error => notice(error.message)); }); return b; }
+  const decisionLabels: Record<string,string> = {received:'Received','needs-details':'Needs details',tracked:'Tracked',duplicate:'Duplicate',answered:'Answered',deferred:'Deferred','not-planned':'Not planned'};
+  const dispositionLabels: Record<string,string> = {tracked:'Tracked',declined:'Declined',superseded:'Superseded'};
+  const stateLabels: Record<string,string> = {queued:'Planned',active:'In progress',waiting:'Waiting',deferred:'Postponed',closed:'Closed','not-planned':'Not planned',unknown:'Status unavailable'};
+  const deliveryLabel = (delivery: WorkCard['delivery']) => {
+    if (!delivery || delivery.state === 'unknown') return 'Availability needs reconciliation';
+    if (delivery.state === 'pending') return 'Delivery pending';
+    if (delivery.state === 'unreleased') return 'Not yet released';
+    if (delivery.state === 'available') return `Available in ${delivery.version}`;
+    if (delivery.state === 'unavailable') return `Unavailable in ${delivery.version}`;
+    return 'Availability needs reconciliation';
+  };
+  const labeled = (label: string, value: string) => { const p = node('p'); p.append(node('strong', label + ': '),document.createTextNode(value)); return p; };
+  function workCard(work: WorkCard, fresh = false) {
+    const card = node('article'); card.className=fresh?'work-card work-card-new':'work-card'; if (fresh) card.tabIndex=-1;
+    card.append(node('h4', work.title));
+    if (work.summary) { const p = node('p', work.summary); p.className = 'work-summary'; card.append(p); }
+    const facts = node('div'); facts.className = 'work-facts';
+    const state = node('span', stateLabels[work.state] ?? 'Status unavailable'); state.className = 'work-state'; state.dataset.state = work.state; facts.append(state);
+    const delivery = node('span', deliveryLabel(work.delivery)); delivery.className = 'delivery'; delivery.dataset.delivery = work.delivery?.state ?? 'unknown'; facts.append(delivery);
+    card.append(facts);
+    if (work.stage) card.append(labeled('Stage', work.stage));
+    if (work.next) card.append(labeled('Next', work.next));
+    if (Array.isArray(work.milestones) && work.milestones.length) {
+      const list = node('ul'); list.className = 'milestones'; list.setAttribute('aria-label', 'Milestones');
+      for (const m of work.milestones) { const item = node('li'); item.append(stamp(m.at),document.createTextNode(' ' + m.text)); list.append(item); }
+      card.append(list);
+    }
+    if (work.updated) { const p = node('p'); p.className='work-updated'; p.append(document.createTextNode('Updated '), stamp(work.updated)); card.append(p); }
+    return card;
+  }
+  function progressSection(progress: TrackingProgress) {
+    const section = node('section'); section.className = 'tracking'; section.setAttribute('aria-label', 'Progress');
+    const head = node('div'); head.className = 'tracking-head';
+    head.append(node('h3', 'Progress'));
+    const badge = node('span', decisionLabels[progress.decision] ?? 'Needs reconciliation'); badge.className = 'phase'; badge.dataset.decision = progress.decision; head.append(badge);
+    section.append(head);
+    if (progress.interpretation) { const p = node('p', progress.interpretation); p.className = 'tracking-interpretation'; section.append(p); }
+    if (progress.reason) section.append(labeled('Reason', progress.reason));
+    if (progress.next) section.append(labeled('Next', progress.next));
+    if (Array.isArray(progress.coverage) && progress.coverage.length) {
+      const list = node('ul'); list.className = 'coverage'; list.setAttribute('aria-label', 'Coverage');
+      for (const item of progress.coverage) {
+        const entry = node('li'); entry.className = 'coverage-item';
+        const meta = node('div'); meta.className = 'coverage-meta';
+        meta.append(node('span', item.scope));
+        const disposition = node('span', dispositionLabels[item.disposition] ?? 'Needs reconciliation'); disposition.className = 'disposition'; disposition.dataset.disposition = item.disposition; meta.append(disposition);
+        entry.append(meta);
+        if (item.work) entry.append(workCard(item.work));
+        list.append(entry);
+      }
+      section.append(list);
+    }
+    if (progress.needsReconciliation) { const p = node('p', 'Some linked updates need reconciliation. Refresh later; this does not confirm delivery.'); p.className = 'reconciling'; section.append(p); }
+    if (progress.updated) { const p = node('p'); p.className = 'checked'; p.append(document.createTextNode('Updated '),stamp(progress.updated)); section.append(p); }
+    return section;
+  }
+  async function readTracking(id: string, force: boolean) {
+    const response = await fetch(apiBase.href.replace(/\/$/, '') + '/tracking/requests/' + id, { credentials: 'same-origin', redirect: 'error', signal: abort.signal,
+      headers: { 'X-Yolo-Read-Cache': 'v1', ...(force ? { 'Cache-Control': 'no-cache' } : {}), ...(session ? { 'X-Feedback-Owner': session.owner, 'X-Feedback-Visibility': session.visibility } : {}) } });
+    if (!response.ok) throw new Error('Progress unavailable.');
+    return response.json();
+  }
+  async function trackingProgress(id: string, started: number, screen: number, slot: HTMLElement, force: boolean) {
+    let value: any;
+    try { value = await readTracking(id, force); }
+    catch { if (started === epoch && screen === screenRevision && dialog.open && !abort.signal.aborted) notice('Progress updates could not be checked; your conversation is unchanged.'); return; }
+    if (started !== epoch || screen !== screenRevision || !dialog.open) return;
+    if (!value || value.tracking !== TRACKING || !value.progress) return;
+    slot.replaceChildren(progressSection(value.progress));
+  }
   const fresh = (template: string): Draft => ({ id: crypto.randomUUID(), template, input: contextPage ? {context: contextPage} : {} });
   function getDraft(): Draft {
     const id = formId ?? session!.forms[0]!.id;
@@ -236,6 +334,122 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
       b.append(meta,title,bottom);main.append(b);
     }
   }
+  const codePoints = (value: string) => [...value].length;
+  function validDelivery(delivery: any) {
+    if (!delivery || typeof delivery !== 'object' || Array.isArray(delivery)) return false;
+    if (!['pending','unreleased','available','unavailable','unknown'].includes(delivery.state)) return false;
+    if (delivery.state === 'available' || delivery.state === 'unavailable') return typeof delivery.version === 'string' && delivery.version.length > 0 && codePoints(delivery.version) <= 100 && Number.isFinite(delivery.verifiedAt) && delivery.verifiedAt > 0;
+    return true;
+  }
+  function validWorkBoard(value: any): value is WorkBoard & { api: string; tracking: string } {
+    return !!value && value.api === API && value.tracking === TRACKING && Array.isArray(value.work) &&
+      value.work.every((work: any) => !!work && typeof work === 'object' && !Array.isArray(work) &&
+        typeof work.title === 'string' && work.title.length > 0 && codePoints(work.title) <= 120 &&
+        typeof work.summary === 'string' && codePoints(work.summary) <= 1600 &&
+        typeof work.next === 'string' && codePoints(work.next) <= 1000 &&
+        typeof work.stage === 'string' && codePoints(work.stage) <= 80 &&
+        ['queued','active','waiting','deferred','closed','not-planned','unknown'].includes(work.state) &&
+        (work.updated === undefined || Number.isFinite(work.updated) && work.updated > 0) && validDelivery(work.delivery) &&
+        Array.isArray(work.milestones) && work.milestones.length <= 12 &&
+        work.milestones.every((milestone: any) => !!milestone && typeof milestone === 'object' && !Array.isArray(milestone) && Number.isFinite(milestone.at) && milestone.at > 0 && typeof milestone.text === 'string' && milestone.text.length > 0 && codePoints(milestone.text) <= 600)) &&
+      Number.isFinite(value.checkedAt) && value.checkedAt > 0 &&
+      (value.next === null || typeof value.next === 'string' && UUID.test(value.next)) &&
+      typeof value.needsReconciliation === 'boolean';
+  }
+  function workGroupKey(work: WorkCard) {
+    if (work.delivery?.state === 'available') return 'available';
+    if (work.state === 'active' || work.state === 'waiting') return 'working';
+    if (work.state === 'queued' || work.state === 'deferred') return 'planned';
+    return 'other';
+  }
+  function renderWorkBoard(work: WorkCard[], next: string | null, checkedAt: number, needsReconciliation: boolean) {
+    const state: { work: WorkCard[]; next: string | null; checkedAt: number; needsReconciliation: boolean; fresh: Set<WorkCard> } = { work: [...work], next, checkedAt, needsReconciliation, fresh: new Set() };
+    const draw = () => {
+      main.removeAttribute('aria-busy'); main.replaceChildren();
+      if (!state.work.length) {
+        const empty = node('section'); empty.className = 'empty';
+        empty.append(icon('feedback'), node('h3', 'No shared work yet.'), node('p', 'App-visible work will appear here.'));
+        main.append(empty);
+      } else {
+        const groups = [
+          { key: 'working', label: 'Working on', items: [] as WorkCard[] },
+          { key: 'planned', label: 'Planned', items: [] as WorkCard[] },
+          { key: 'available', label: 'Recently available', items: [] as WorkCard[] },
+          { key: 'other', label: 'Other recorded work', items: [] as WorkCard[] },
+        ];
+        for (const item of state.work) groups.find(group => group.key === workGroupKey(item))!.items.push(item);
+        const board = node('div'); board.className = 'work-board';
+        for (const group of groups) {
+          if (!group.items.length) continue;
+          const section = node('section'); section.className = 'work-group'; section.dataset.group = group.key;
+          section.setAttribute('aria-label', group.label); section.append(node('h3', group.label));
+          for (const item of group.items) section.append(workCard(item, state.fresh.has(item)));
+          board.append(section);
+        }
+        main.append(board);
+      }
+      if (state.needsReconciliation) {
+        const p = node('p', 'Some shared work needs reconciliation. This view shows the last safe recorded update, not confirmed delivery.');
+        p.className = 'view-intro reconciling'; main.append(p);
+      }
+      const checked = node('p'); checked.className = 'view-intro work-checked';
+      checked.append(document.createTextNode('Checked '), stamp(state.checkedAt)); main.append(checked);
+      if (state.next) {
+        const cursor = state.next;
+        const more = button('Load more', async () => {
+          if (more.disabled) return;
+          more.disabled = true; more.textContent = 'Loading…';
+          const started = epoch, screen = screenRevision;
+          try {
+            const value = await api('tracking/work/page/' + encodeURIComponent(cursor), undefined, false);
+            if (started !== epoch || screen !== screenRevision || view !== 'work' || destroyed || !dialog.open) return;
+            if (!validWorkBoard(value)) throw new Error('Incompatible Work response.');
+            const added = value.work.length;
+            state.work.push(...value.work); state.fresh = new Set(value.work); state.next = value.next;
+            state.checkedAt = Math.min(state.checkedAt, value.checkedAt);
+            state.needsReconciliation = state.needsReconciliation || value.needsReconciliation;
+            draw();
+            const focusTarget = main.querySelector<HTMLElement>('.work-card-new') ?? main.querySelector<HTMLButtonElement>('.load-more');
+            if (focusTarget) focusTarget.focus(); else { heading.tabIndex = -1; heading.focus(); }
+            notice(added ? `Loaded ${added} more work ${added === 1 ? 'item' : 'items'}.` : 'No additional work items were returned.');
+          } catch (error) {
+            if (started === epoch && screen === screenRevision && view === 'work' && !destroyed && dialog.open) {
+              const status = (error as {status?: number}).status;
+              if ((status === 401 || status === 403) && session) {
+                state.work = []; state.next = null; notice('');
+                main.replaceChildren(); const checking = node('p', 'Checking Work access…'); checking.className = 'view-intro'; main.append(checking);
+                await safeRefresh(true); return;
+              }
+              more.disabled = false; more.textContent = 'Load more'; notice((error as Error).message || 'More shared work could not be loaded.');
+            }
+          }
+        });
+        more.className = 'load-more'; main.append(more);
+      }
+    };
+    draw();
+  }
+  async function work(force = false) {
+    selected = undefined; setView('work'); loading('Loading work…');
+    const started = epoch, screen = screenRevision; let data: any;
+    try { data = await api('tracking/work', undefined, force); }
+    catch (error) {
+      if (started === epoch && screen === screenRevision && session) {
+        main.removeAttribute('aria-busy'); main.replaceChildren();
+        const message = node('p', 'Shared work could not be checked.'); message.className = 'view-intro';
+        main.append(message, button('Try again', () => work(true)));
+        throw error;
+      }
+      return;
+    }
+    if (started !== epoch || screen !== screenRevision || !dialog.open) return;
+    if (!validWorkBoard(data)) {
+      main.removeAttribute('aria-busy'); main.replaceChildren();
+      const message = node('p', 'Work view needs a compatible server. Your requests remain available.'); message.className = 'view-intro';
+      main.append(message, button('Try again', () => work(true))); throw new Error('Incompatible Work response.');
+    }
+    renderWorkBoard(data.work, data.next, data.checkedAt, data.needsReconciliation);
+  }
   async function thread(id: string,force=false,preview?:Summary) {
     if (!UUID.test(id)) throw new Error('Invalid request reference.');
     selected=id;setView('thread');loading('Loading conversation…',preview);
@@ -246,6 +460,8 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
     main.replaceChildren(node('h3', Object.values(data.input)[0]?.slice(0, 100) || data.title));
     const state=progress(data),progressBox=node('div');progressBox.className='progress';const badge=node('span',state.label);badge.className='phase';badge.dataset.phase=data.phase;badge.dataset.status=state.key;
     const explanation=node('p',data.status ? 'Recorded status · delivery is confirmed separately.' : 'Refresh checks the saved submission without sending it again.');progressBox.append(badge,explanation);if(data.checkedAt){const checked=node('p');checked.className='checked';checked.append(document.createTextNode('Checked '),stamp(data.checkedAt));progressBox.append(checked);}main.append(progressBox);
+    const trackingSlot=node('div');trackingSlot.className='tracking-slot';main.append(trackingSlot);
+    if(Array.isArray(session!.capabilities)&&session!.capabilities.includes('tracking:own'))void trackingProgress(id,started,screen,trackingSlot,force);
     const messages = [
       { text: Object.values(data.input).join('\n\n'), label: 'Your request', created: data.created, own: true },
       ...data.replies.map(r => ({ text: r.message, label: r.phase === 'sent' ? 'You' : 'You · ' + phaseLabel(r.phase), created: r.created, own: true })),
@@ -280,8 +496,14 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
     if (started !== epoch || destroyed || !dialog.open) return;
     if (current.api !== API || !['public','private'].includes(current.visibility) || !Array.isArray(current.forms) || !current.forms.length) throw new Error('Incompatible feedback API. Drafts retained.');
     if (before && before !== current.owner) { for (const key of Object.keys(drafts)) delete drafts[key]; selected = undefined; formId = undefined; view = 'requests'; prefetched.clear();cancelPrefetch();main.replaceChildren(); }
-    session = current as Session; logout.hidden = !endSession; entry.hidden = true; navigation.hidden = heading.hidden = false; login.hidden = true; notice('');
-    if (view === 'thread' && selected) await thread(selected,force); else if (view === 'requests') await history(force); else compose();
+    session = current as Session; showAccount(session); logout.hidden = !endSession; entry.hidden = true; heading.hidden = false; login.hidden = true; notice('');
+    const workUnavailable = view === 'work' && !hasCapability('work:read');
+    if (workUnavailable) { view = 'requests'; selected = undefined; formId = undefined; }
+    syncNavigation();
+    if (view === 'thread' && selected) await thread(selected,force);
+    else if (view === 'work') await work(force);
+    else if (view === 'requests') { await history(force); if (workUnavailable && started === epoch) notice('Work is unavailable for this account.'); }
+    else compose();
   }
   async function reviewVisibility() {
     try { await refresh(); notice('Repository visibility changed. Review the updated disclosure, then send explicitly.'); }
@@ -296,12 +518,15 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
     });
   };
   retry.addEventListener('click', () => { entry.hidden = true; notice('One moment…'); void safeRefresh(); });
-  shadow.querySelector('[data-history]')!.addEventListener('click', () => { if (session) history().then(()=>{if(session&&view==='requests'){heading.tabIndex=-1;heading.focus();}}).catch(error => notice(error.message)); });
+  const openWork = () => { if (hasCapability('work:read')) work().then(() => { if (session && view === 'work') { heading.tabIndex = -1; heading.focus(); } }).catch(error => notice(error.message)); };
+  backButton.addEventListener('click', () => { if (session) history().then(()=>{if(session&&view==='requests'){heading.tabIndex=-1;heading.focus();}}).catch(error => notice(error.message)); });
+  workButton.addEventListener('click', openWork);
   shadow.querySelector('[data-refresh]')!.addEventListener('click', ()=>void safeRefresh(true));
   shadow.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
   login.addEventListener('click', () => startLogin?.());
   logout.addEventListener('click', async () => {
     if (destroyed || signingOut || !endSession) return;
+    clearAccount();
     signingOut = true;cancelPrefetch();prefetched.clear(); epoch++; abort.abort(); abort = new AbortController();
     // Keep saved owner-scoped drafts/intents for reconciliation after re-login.
     session = undefined; selected = formId = undefined; view = 'new';
@@ -321,7 +546,7 @@ function createFeedback(root: HTMLElement, options: MountOptions, withLauncher: 
   const containKeys = (event: Event) => { if (withLauncher && dialog.open) event.stopPropagation(); };
   for (const type of ['keydown', 'keypress', 'keyup']) shadow.addEventListener(type, containKeys);
   const control = {
-    open(next: { view?: 'new' | 'requests' | 'thread'; template?: string; requestId?: string; context?: {page: string} } = {}) {
+    open(next: { view?: 'new' | 'requests' | 'thread' | 'work'; template?: string; requestId?: string; context?: {page: string} } = {}) {
       if (destroyed) throw new Error('Feedback mount was destroyed.');
       if (next.context) {
         if (typeof next.context.page !== 'string' || next.context.page.length > 160) throw new Error('Use a short nonsecret page label for feedback context.');

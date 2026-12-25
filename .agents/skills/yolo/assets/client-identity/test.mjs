@@ -31,10 +31,10 @@ async function request(path,options={},signed=true,surface='CLIENT'){
  const headers=new Headers(r.headers);if(headers.has('origin')){headers.set('x-fixture-origin',headers.get('origin'));headers.delete('origin');}headers.set('x-fixture-surface',surface);
  return client.fetch(new Request(r,{headers,redirect:'manual'}));
 }
-async function start(badNonce=false){
+async function start(badNonce=false,extra={}){
  const r=await request('/auth/yolo/login',{method:'POST',headers:{origin}});assert.equal(r.status,303);
  const target=new URL(r.headers.get('location'));assert.equal(target.origin,issuer);assert.equal(target.searchParams.get('client_id'),'yolo-demo');assert.equal(target.searchParams.get('code_challenge_method'),'S256');
- await network.fetch('https://fixture.invalid/set',{method:'POST',body:JSON.stringify({nonce:target.searchParams.get('nonce'),badNonce})});
+ await network.fetch('https://fixture.invalid/set',{method:'POST',body:JSON.stringify({nonce:target.searchParams.get('nonce'),badNonce,...extra})});
  return {cookie:cookie(r),path:'/auth/yolo/callback?'+new URLSearchParams({iss:issuer,code:'synthetic-code',state:target.searchParams.get('state')})};
 }
 test('portable native example: guarded anonymous page, private denial, isolated login/session and logout',async()=>{
@@ -49,11 +49,25 @@ test('portable native example: guarded anonymous page, private denial, isolated 
  const row=await db.prepare('SELECT * FROM app_session WHERE subject=?').bind('fixture-subject').first();
  const raw=sessionCookie.split('=')[1];assert.equal(row.handle_hash,createHash('sha256').update(raw).digest('hex'));assert.ok(!JSON.stringify(row).includes(raw));
  assert.equal((await request('/api/private',{headers:{cookie:sessionCookie}})).status,200);
+ const IDLE=7*24*60*60*1000,ABS=30*24*60*60*1000,now=Date.now();
+ await db.prepare('UPDATE app_session SET issued=?,expires=? WHERE handle_hash=?').bind(now-2*60*60*1000,now+IDLE-2*60*60*1000,row.handle_hash).run();
+ const refreshed=await request('/auth/yolo/session',{headers:{cookie:sessionCookie}});assert.equal(refreshed.status,200);
+ assert.equal(refreshed.headers.getSetCookie().length,1);assert.match(refreshed.headers.getSetCookie()[0],/^__Host-yolo-demo-session=/);
+ const refreshedData=await refreshed.json();assert.ok(!JSON.stringify(refreshedData).includes(raw));assert.equal(refreshedData.setCookie,undefined);
+ const throttled=await request('/auth/yolo/session',{headers:{cookie:sessionCookie}});assert.equal(throttled.headers.getSetCookie().length,0);
+ const capIssued=now-ABS+10*60*1000;
+ await db.prepare('UPDATE app_session SET issued=?,expires=? WHERE handle_hash=?').bind(capIssued,capIssued+ABS,row.handle_hash).run();
+ const capped=await request('/auth/yolo/session',{headers:{cookie:sessionCookie}});assert.equal(capped.headers.getSetCookie().length,0);
+ assert.equal((await capped.json()).expires,capIssued+ABS);
  await db.prepare('UPDATE app_session SET email=?').bind('other@example.invalid').run();assert.equal((await request('/api/private',{headers:{cookie:sessionCookie}})).status,403);
  assert.equal((await request('/auth/yolo/logout',{method:'POST',headers:{origin,cookie:sessionCookie}})).status,204);
  assert.equal((await request('/api/private',{headers:{cookie:sessionCookie}})).status,403);
  const bad=await start(true);assert.equal((await request(bad.path,{headers:{cookie:bad.cookie}})).status,400);
  assert.equal((await request(bad.path,{headers:{cookie:bad.cookie}})).status,400);
+});
+test('portable native example: token exchange slower than 3 s still completes login',{timeout:15000},async()=>{
+ const flow=await start(false,{delayMs:3500});const response=await request(flow.path,{headers:{cookie:flow.cookie}});
+ assert.equal(response.status,303);assert.match(cookie(response),/__Host-yolo-demo-session=/);
 });
 test('portable Oracle assertion verifies in JavaScript and Python before app permissions',async()=>{
  const secret=randomBytes(32).toString('hex'),config={app:'demo',origin},identity={issuer,subject:'fixture-subject',email:'fixture@example.invalid',emailVerified:true};

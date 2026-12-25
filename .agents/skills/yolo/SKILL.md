@@ -21,7 +21,13 @@ When the harness supplies `YOLO_ACTIVITY_ID` and `YOLO_ACTIVITY_REPORT`, make th
 
 Preserve accepted intent, baseline, checkpoints, failed findings and historical applicability. Migration needs explicit direction and identified old/new rules. Unknown provenance or missing context stays a gap.
 
-For an explicitly configured App profile on a compatible pin, use the [operator guide](references/operator-app.md) only within accepted setup authority. Private verification runs on the controller side; never copy keys or tokens into candidate context. This publication supplies access preflight, not App-backed work/publication or hosted execution: report that gap and preserve the profile instead of falling back to personal credentials.
+For an explicitly configured App profile on a compatible pin, use the [operator guide](references/operator-app.md) only within accepted setup authority. Private verification runs on the controller side; never copy keys or tokens into candidate context. This publication supplies access preflight and the bounded [manual read-only bootstrap](references/manual-runner.md). The bootstrap installs/checks YOLO, checks out the reviewed commit and probes GitHub; it runs no client tasks, harness, models or GitHub writes. App-backed work/publication, automatic intake and hosted execution remain unavailable; preserve the selected profile rather than falling back to personal credentials.
+
+For explicitly requested or configured GitHub Projects, read [the optional
+Projects guide](references/projects.md) during init/upgrade/check/request/work.
+Its first profile is personal-owner L1; it preserves issue authority and the
+existing priority plan. Missing Project access is a separate feature gap, never
+permission to switch credentials or activate a worker.
 
 ## Init
 
@@ -95,6 +101,8 @@ If this fresh session observes loading/continuation, present the evidence and na
 Briefly assess YOLO guidance/tooling effectiveness after check and final init/upgrade assessment; use **Feedback** for useful findings. Assessment remains read-only; report any separate authorized feedback submission and its link.
 
 ## Request and work
+
+For an explicitly requested Linux worker environment setup/check/repair, read [worker environment](references/worker-environment.md). This optional installer/check layer does not activate a controller, target upgrade or L2.
 
 For a client with the optional work bridge configured, follow the shipped
 [shared feedback / L1 bridge guide](references/client-feedback-library.md) for

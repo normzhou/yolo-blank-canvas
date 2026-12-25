@@ -1,4 +1,5 @@
 import { LIBRARY_VERSION } from './version.js';
+import type { AccountProfile } from './profile.mjs';
 export { LIBRARY_VERSION };
 export declare const API = "yolo-work-api-v1";
 export type Phase = 'staged' | 'writing' | 'sent' | 'rejected';
@@ -6,6 +7,7 @@ export interface Principal {
     issuer: string;
     subject: string;
     emailVerified: boolean;
+    email?: string;
 }
 export interface Statement {
     bind(...values: unknown[]): Statement;
@@ -72,6 +74,7 @@ export interface Session {
     forms: Form[];
     visibility: 'public' | 'private';
     capabilities: string[];
+    viewer?: AccountProfile;
 }
 export declare const UUID: RegExp;
 export declare const exact: (value: unknown, keys: string[]) => value is Record<string, unknown>;

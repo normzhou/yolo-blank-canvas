@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "target": "normzhou/yolo-blank-canvas",
+  "kind": "upgrade-proposal",
+  "status": "proposed",
+  "protocol": {
+    "revision": "8075b0c13021334413f01e2a18904b04c3f629a6",
+    "sha256": "9a638e9d6676161977b3fb0909cea5077329c2fa09f46553d52f1102eb088976"
+  },
+  "revision": "17ed38b1014a8a8ff568a6f03d7793811c663024",
+  "default_revision": "17ed38b1014a8a8ff568a6f03d7793811c663024",
+  "from": "17ed38b1014a8a8ff568a6f03d7793811c663024",
+  "previous_report": ".yolo/reports/upgrade-alpha57-proposal.json",
+  "reviewed_commits": {
+    "checkpoint": "99cca3ffeac92e5b6cb2aec7008ee16cce7dd47b",
+    "head_at_proposal": "17ed38b1014a8a8ff568a6f03d7793811c663024",
+    "note": "Migration from v0.1.0-alpha.57 to v0.1.0-alpha.63. Existing checkpoint and all historical reports remain byte-unchanged."
+  },
+  "upgrade": {
+    "channel": "preview (explicitly requested)",
+    "old_release": "v0.1.0-alpha.57",
+    "old_publication": "1c059ea019cb80d1c23769bd6a83a3ac81fb9192",
+    "old_source_inputs": "f9ceb59e5bb6c5e38b01208ef68903b0ffc53664",
+    "new_release": "v0.1.0-alpha.63",
+    "new_publication": "59507f1d8f6c8ae67a7e0c243f3dafad057772fa",
+    "new_source_inputs": "8075b0c13021334413f01e2a18904b04c3f629a6",
+    "releases_crossed": [
+      "v0.1.0-alpha.58",
+      "v0.1.0-alpha.59",
+      "v0.1.0-alpha.60",
+      "v0.1.0-alpha.61",
+      "v0.1.0-alpha.62",
+      "v0.1.0-alpha.63"
+    ]
+  },
+  "integration_upgrade_review": {
+    "installed_skill_bundle": "v0.1.0-alpha.63 (publication 59507f1d8f6c8ae67a7e0c243f3dafad057772fa)",
+    "hosted_feedback_consumer": {
+      "paths": [
+        "hosting/cloudflare/yolo-feedback/**",
+        "hosting/cloudflare/worker.mjs",
+        "src/client/hostedFeedback.ts"
+      ],
+      "status": "follow-up-scheduled",
+      "detail": "Vendored yolo-feedback bridge is at 0.1.0-alpha.57; alpha.63 adds viewer profile passthrough, authorizeWork fix, and My requests progress / capability-gated Work view fallback assets. Tracked and executed in a separate app-integration PR immediately following pin upgrade."
+    },
+    "client_identity_consumer": {
+      "paths": [
+        "hosting/cloudflare/identity-client.mjs",
+        "hosting/yolo-identity/**"
+      ],
+      "status": "follow-up-scheduled",
+      "detail": "Current client-identity is at alpha.57 (1h fixed session, 3s OIDC timeout); alpha.63 adds 7d idle / 30d absolute sliding sessions (1h refresh) and 10s OIDC subrequest timeout. Tracked and executed in the separate app-integration PR."
+    }
+  }
+}

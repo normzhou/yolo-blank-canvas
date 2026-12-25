@@ -30,7 +30,10 @@ features, drafts, legacy links and privileged maintainer controls; review their
 migration rather than replacing a product's whole Requests dashboard blindly.
 Use [shared integration](client-feedback-library.md), [managed setup](managed-feedback.md)
 and [identity](client-identity.md) only where needed; a UI update cannot activate a
-missing bridge, registration or permission. Gather missing setup once in the
+missing bridge, registration or permission. Newer shared browser releases include
+My requests progress and the read-only Work view, but the server must advertise
+`tracking:own`/`work:read` through its separately granted tracking profile before
+those views appear. Gather missing setup once in the
 client's existing canonical request, preserving established accounts and credentials.
 
 Apply accepted changes through ordinary target work and delivery. When separate

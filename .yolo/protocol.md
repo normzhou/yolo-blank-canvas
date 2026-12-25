@@ -2,7 +2,7 @@
 
 Protocol format: `github-v1` · Candidate L1 distribution
 
-Source: [f9ceb59e5bb6c5e38b01208ef68903b0ffc53664](https://github.com/normzhou/yolo-dev/tree/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664). All required rules and procedures are below; upstream links are optional publisher context or tool documentation. The target supplies its own purpose and accepted authority, not YOLO Dev's Charter. Installing these rules does not qualify or authorize a target. L2 descriptions do not activate an unbuilt runner.
+Source: [8075b0c13021334413f01e2a18904b04c3f629a6](https://github.com/normzhou/yolo-dev/tree/8075b0c13021334413f01e2a18904b04c3f629a6). All required rules and procedures are below; upstream links are optional publisher context or tool documentation. The target supplies its own purpose and accepted authority, not YOLO Dev's Charter. Installing these rules does not qualify or authorize a target. L2 descriptions do not activate an unbuilt runner.
 
 Source status notes describe the publisher at that revision, not this target's setup. This generated document preserves the design text; source links are rewritten to local sections wherever the referenced contract is included. The bundle's `provenance.json` records source digests and selections. Target adoption records retain this source identity and this file's digest.
 
@@ -50,7 +50,7 @@ Source status notes describe the publisher at that revision, not this target's s
 <a id="architecture-adoption-levels"></a>
 ### Adoption levels
 
-![L0 Baseline, L1 Assisted, L2 Autopilot, L3 Self-directed and L4 Living App progressively close the app's improvement loop.](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/assets/adoption-levels.svg)
+![L0 Baseline, L1 Assisted, L2 Autopilot, L3 Self-directed and L4 Living App progressively close the app's improvement loop.](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/assets/adoption-levels.svg)
 
 | Level | Capability |
 | --- | --- |
@@ -69,17 +69,18 @@ From L2:
 
 ```mermaid
 flowchart LR
-    G[GitHub requests, rules, and history] --> R[Runner on dev box]
-    R -->|Context and task| A[AI agent]
-    A -->|Plan, patch, requested operation| R
-    R -->|Permitted candidate| P[PR and Actions checks]
-    P -->|Actual evidence| R
-    R -->|Permitted delivery| D[Target artifact or deployment]
-    D -->|Verified version and outcome| R
-    R -->|Decisions, progress, result| G
+    M[Authenticated maintainer] --> R[Programmatic controller]
+    R <-->|Reconcile work, controls and receipts| G[GitHub issues, PRs, checks and history]
+    R -->|Bootstrap, start, stop and limits| W[Isolated worker: AI harness, YOLO skill and checkout]
+    W <-->|Git, gh and structured checkpoints| G
+    G --> P[Native gates and trusted publication outside candidate control]
+    P --> D[Verified target artifact or deployment]
+    D -->|Actual delivery evidence| G
 ```
 
-AI plans and adapts; the [runner](#issue-delivery-issue-delivery-runner) reconciles context and enforces authority/evidence before operations. Begin on a user-controlled dev box with isolated workspaces and publishing privilege outside candidates. Actions handles automated CI/CD; targets supply delivery access.
+The harness lives inside the worker and owns reasoning, environment repair and the shared work procedure. The [runner](#issue-delivery-issue-delivery-runner) has no model-driven loop: it reconciles structured GitHub/process facts, authenticates maintainer controls and enforces lifecycle/operation preconditions. GitHub carries decisions and progress; direct harness interaction is limited to launch, termination and operational status. Logs are diagnostics, never authority or a workflow parser.
+
+Begin with one operator-controlled local installation, repository and writer. A qualified upstream Linux development base, versioned YOLO installer/checks and client-owned setup/checks establish the [worker environment](#issue-delivery-environment-readiness). YOLO does not maintain its own worker-image release line. The initial profile uses mise, Pi/OpenRouter and Git/gh with small checkpoint helpers; the private-feedback bridge retains requester ownership. App signing keys, human credentials and trusted publication/gate privilege stay outside candidate control. Actions handles CI/CD; targets supply delivery access. Cloud provisioning and the additional OpenCode profile require their own qualification.
 
 GitHub/pushed Git hold durable state. Disposable sessions restart by reconciling existing effects, feedback and pause.
 
@@ -91,7 +92,7 @@ One repo installation exposes a shared `yolo` skill through [native harness bind
 <a id="architecture-execution-identity"></a>
 #### Execution identity
 
-The same work procedure uses [explicit access profiles](#adoption-records-execution-profile): existing personal credentials, an operator-owned App on operator infrastructure, or a publisher App confined to publisher infrastructure. The optional encoding and operator App preflight are available to compatible bundles; App-backed worker/publication and hosted execution remain unimplemented. Neither a profile, a bot badge nor installation supplies authority or changes the requested level. User-run workers receive no publisher credentials or generic publisher bot-operation relay.
+The same work procedure uses [explicit access profiles](#adoption-records-execution-profile): existing personal credentials, an operator-owned App on operator infrastructure, or a publisher App confined to publisher infrastructure. Compatible bundles supply the optional encoding, operator App preflight and bounded manual read-only worker bootstrap. Client preparation, harness/model work, write-capable publication, automatic initiation and hosted execution remain unimplemented. Neither a profile, a bot badge nor installation supplies authority or changes the requested level. User-run workers receive no publisher credentials or generic publisher bot-operation relay.
 
 <a id="architecture-request-surface-and-user-visible-delivery"></a>
 #### Request surface and user-visible delivery
@@ -131,7 +132,7 @@ flowchart LR
 
 Repair the lowest sufficient layer. Target defects stay there; YOLO defects feed back here. Setup, active preparedness and qualification are distinct evidence claims.
 
-Keep product engineering separate from the reusable methodology. YOLO Dev validates its own tooling/bundle and harness behavior under [publisher acceptance](#assisted-development-acceptance); its concrete commands and CI status live in [development instructions](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/docs/development.md). Each adopted repo defines its own tests and delivery route under the shared [verification contract](#verification-delivery-verification-and-delivery). [Target qualification](#qualification-compliance-and-qualification-evidence) needs that target's actual delivery/continuation evidence; publisher tests cannot supply it.
+Keep product engineering separate from the reusable methodology. YOLO Dev validates its own tooling/bundle and harness behavior under [publisher acceptance](#assisted-development-acceptance); its concrete commands and CI status live in [development instructions](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/docs/development.md). Each adopted repo defines its own tests and delivery route under the shared [verification contract](#verification-delivery-verification-and-delivery). [Target qualification](#qualification-compliance-and-qualification-evidence) needs that target's actual delivery/continuation evidence; publisher tests cannot supply it.
 
 <a id="architecture-product-source-and-applied-adoption"></a>
 ### Product source and applied adoption
@@ -253,6 +254,20 @@ Ordinary development requests enter this procedure without naming the skill. Con
 
 L1's maintainer starts sessions; AI may admit and plan within them. Between sessions there is no independent YOLO intake/scheduling, though started CI/CD may continue. L2's [runner](#issue-delivery-issue-delivery-runner) initiates this same procedure with enforced preconditions.
 
+<a id="activities-optional-projects-in-the-shared-loop"></a>
+### Optional Projects in the shared loop
+
+Follow the [Projects overview contract](#issue-management-optional-github-projects-overview)
+only on a compatible opted-in target. Init offers explicit selection/setup;
+upgrade preserves bindings and private access; check is read-only and reports
+Project readiness independently. Request/work first reconcile native issues,
+controls and plan, then reconcile canonical issue membership without duplicated
+state or permission. Help/handoff identifies the view and any access/recovery
+gap. Unconfigured targets require no Project or additional permission; App and
+worker profiles never fall back to a personal session. Native issue edits from
+a Project UI still enter ordinary reconciliation. Existing admission, authority,
+verification, publication and target upgrade rules remain in force.
+
 <a id="activities-observation-automatic-activity-records"></a>
 ### Observation: automatic activity records
 
@@ -314,7 +329,7 @@ All three governing documents use the canonical slots above; durable governing s
 
 Questions belong in reports/issues, not extra governing files. Ownership follows meaning, including draft Charter/authority and proposed controls; location cannot grant permission.
 
-The adopted source revision identifies the layout contract. The [schema](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/specs/repo-layout.schema.json) supplies its reserved entries/types/role paths in the manifest. The strict validator reports missing canonical homes, unexpected entries, wrong types and invalid mappings without changing files. Init/upgrade propose the required repair; do not mark setup prepared while required structure fails. An incompatible/missing definition is a coverage gap; structural success does not prove meaning or approval.
+The adopted source revision identifies the layout contract. The [schema](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/specs/repo-layout.schema.json) supplies its reserved entries/types/role paths in the manifest. The strict validator reports missing canonical homes, unexpected entries, wrong types and invalid mappings without changing files. Init/upgrade propose the required repair; do not mark setup prepared while required structure fails. An incompatible/missing definition is a coverage gap; structural success does not prove meaning or approval.
 
 <a id="repo-layout-governing-file-review"></a>
 ### Governing-file review
@@ -428,6 +443,62 @@ Replan after failures, discoveries or changed steering; preserve earlier intent/
 
 Before executing revised scope, record its acceptance and the original scope's disposition in the current outcome and affected sources. A substitute result does not fulfill abandoned scope or satisfy its prerequisites. Replanning stays within ownership and authority.
 
+<a id="issue-management-optional-github-projects-overview"></a>
+### Optional GitHub Projects overview
+
+Projects encoding: `github-projects-v1`.
+
+A compatible target may explicitly opt into one bound private user-owned Project
+as an overview. First support is maintainer-started L1 with the selected personal
+owner's GitHub session; organization-owner, App/hosted/controller and worker
+Project automation are unsupported profiles, never reasons to use another
+credential. Keep Project credentials outside workers. Absence leaves ordinary
+YOLO behavior unchanged; a newer executable cannot enable this on an older pin.
+
+Issues retain intake/admission, acceptance, state labels, decisions, blockers,
+checkpoints and delivery evidence. Native parent/sub-issue/dependency relations
+remain the hierarchy; the existing plan retains ordering unless a separate
+explicit migration identifies its new home. Project sorting, rank, draft cards
+or custom fields supply no work admission, Run/Pause, permission or delivery
+verdict. Native issue edits through the Project UI are ordinary issue changes
+and must be reconciled normally. Convert Project-only drafts into issues before
+normal intake/admission; never execute a card as a separate work record.
+
+Bind the observed owner login/stable user ID, Project number/node ID, target
+repository ID and identified setup acceptance in the versioned adoption record.
+Record no token or private credential path. Verify actual identity/privacy and
+current supported session before a Project operation; the declaration supplies
+no grant. Reuse a suitable Project or create one only within accepted setup
+scope, verifying privacy before adding private work. Preserve custom views and
+bindings through repeat init/upgrade; do not replace a missing Project or expand
+OAuth/App permissions silently.
+
+Start with native issue fields and table/filter views for active, queued,
+waiting/deferred and selected stories. Keep waiting and deferred distinct. A
+board with derived Status needs an identified one-way owner and reconciliation;
+no duplicate manual state/priority queue or bidirectional writers. Do not enable
+Project-to-issue auto-close or PR-merge-to-fulfilled workflows. Existing items
+need explicit backfill; enabling native auto-add alone does not backfill them.
+
+Work reconciles canonical issues/controls/plan first, then Project membership.
+Use ordinary native GitHub operations and stable Project/content/item IDs.
+Record possible-write intent in the existing issue handoff before a membership
+mutation; after an uncertain response read actual complete membership before
+retrying. Native add-existing-item returns the existing item ID; only an exact
+same Project/content operation under current scope may use that documented
+idempotence. Never replay creation, choose another Project, unarchive or delete
+items implicitly. Missing/edited source, redacted/incomplete history, identity
+change, capacity/access or unknown results remain explicit Project gaps.
+
+Checks observe only; report Project identity/current-open-admitted-work coverage
+separately from core issue/work readiness, with views/filters and actual native
+progress requiring agent review. The first helper bounds each response to 1 MiB,
+reads 100 per page and at most 1,000 Project items or current work issues; exceeding
+those limits is unavailable, never a truncated success. Failure blocks Project
+mutations while independently authorized issue work/recovery can continue with
+the optional view gap reported. Projects cannot clear writer, budget, credential,
+verification, delivery or unknown-effect blockers and is not an L2 dependency.
+
 <a id="issue-management-progress-planning-and-feedback"></a>
 ### Progress, planning, and feedback
 
@@ -456,6 +527,8 @@ Continuation: <remaining work, next action, pushed revisions, active operations/
 ```
 
 Further issues link to that one continuation home instead of starting a per-harness ledger. New YOLO-written bodies, comments and release notes carry a concise marker — `Created by YOLO Dev · mode: <profile> · harness: <name/version> · run: <iteration id> · <record link>` — and an AI contribution to human-authored text uses `Updated by`, retaining its source and authorship. The marker declares provenance only: it is no evidence that YOLO ran correctly or that an operation was human-approved, labels cannot identify individual comments, and `yolo:work` continues to mean admission.
+
+Runner-originated issues, PRs and comments also carry the [versioned runner marker](#issue-delivery-github-checkpoints): stable `runner_id` and per-launch `run_id`, distinct from the human requester, work issue and bounded-iteration name. Structured checkpoints supplement the existing summaries; they do not create another work queue, authenticate an author or prove delivery. Ordinary L1 sessions without a runner do not invent runner IDs.
 
 Mark unknowns. A heading or user success claim is not execution evidence. Dated comments preserve material decisions, changed scope/priority, failures, handoffs and results. Reply at source requests; explain declined/deferred scope and link release updates to verified versions. Split requests summarize delivered, remaining and declined outcomes.
 
@@ -593,7 +666,7 @@ Read-only check reviews default-branch setup, current release records and the in
 
 Preserve the first established applicability boundary; restoring it after erroneous intermediate records is a repair, not a new boundary. Compare retained mappings by immutable commit identity: an annotated tag object may be corrected to the commit it peels to, never to another commit. Keep every prior mapping/reference and the erroneous history, with the correction explained in a later report. Missing objects or an incorrect first establishment require investigation; current refs alone cannot validate a correction or authorize moving applicability.
 
-The [record encoding](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/skills/yolo/references/records.md) realizes these bindings. Target product versions and adopted YOLO releases are independent; upstream publication never upgrades a target automatically.
+The [record encoding](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/skills/yolo/references/records.md) realizes these bindings. Target product versions and adopted YOLO releases are independent; upstream publication never upgrades a target automatically.
 
 
 <a id="conformance-checks-conformance-checks"></a>
@@ -738,7 +811,7 @@ Status describes the record's identified pin. An upgrade proposal cannot inherit
 <a id="adoption-records-observation-setting"></a>
 ### Observation setting
 
-`observation` is a distinct optional consent from `feedback`. It records whether [activity observation](#observation-activity-observation) may capture and transmit, the stable opaque adoption identifier and the cited recognized-maintainer acceptance. It defaults off and is absent for repositories that never opted in; the field alone grants nothing. Preserve the identifier and decision across repeat init, upgrade and worktrees; revocation stops future transmission, and dry runs never transmit. The [bundle encoding](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/skills/yolo/references/records.md) implements its exact shape.
+`observation` is a distinct optional consent from `feedback`. It records whether [activity observation](#observation-activity-observation) may capture and transmit, the stable opaque adoption identifier and the cited recognized-maintainer acceptance. It defaults off and is absent for repositories that never opted in; the field alone grants nothing. Preserve the identifier and decision across repeat init, upgrade and worktrees; revocation stops future transmission, and dry runs never transmit. The [bundle encoding](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/skills/yolo/references/records.md) implements its exact shape.
 
 <a id="adoption-records-execution-profile"></a>
 ### Execution profile
@@ -757,6 +830,25 @@ Init/upgrade may propose a profile, preserving existing credentials and unrelate
 An explicit local controller preflight verifies the configured App and owner, installation and account, and one repository's stable ID/name against operator-controlled private configuration and the target's declared App/installation. It uses GitHub directly, with no publisher service, personal-token extraction or credential fallback. Bound network operations and reject redirects. Keep raw provider responses, signing keys, JWTs and installation tokens out of output and persistent reports. A temporary metadata-read-only installation token may establish repository access; keep it in memory and revoke it before reporting success. Failed or uncertain revocation is an access gap, not success.
 
 Preflight neither runs candidate code nor writes repository content, activates a target or proves worker isolation. File permissions cannot isolate a hostile process running as the same user. App-backed execution must keep the signing/controller boundary outside candidate reach; the worker/publication implementation and live proof remain #106/#107. This preflight does not supply an L2 controller.
+
+<a id="adoption-records-optional-project-binding"></a>
+### Optional Project binding
+
+A bundle declaring `projects: github-projects-v1` supports an optional `projects`
+record for the [overview profile](#issue-management-optional-github-projects-overview).
+Bind its exact schema/profile, observed user owner login and stable ID, Project
+number/node ID, repository ID and setup acceptance references. The first profile
+is private, user-owned, personal-owner L1 access; other owner/execution profiles
+remain unsupported. Do not commit credentials or paths, grants, derived workflow
+state or priority copies. Absence means disabled; unknown/incompatible encoding
+is a feature gap, never an implicit migration or credential fallback.
+
+Preserve binding/acceptance through init/upgrade. Setup references identify the
+operator's decision, not authenticated permission. The read-only checker reports
+Project readiness separately; missing Project access cannot erase native issue
+state or independently grant/block ordinary work. Verify actual selected native
+identity and supported access before Project mutations. Publication/installation
+alone does not enroll a target or create a Project.
 
 <a id="adoption-records-reports-and-checkpoints"></a>
 ### Reports and checkpoints
@@ -1059,6 +1151,15 @@ with compose/detail within them, selected states, readable request/status cards 
 clear pending/rejected outcomes. Older capabilities retain their existing views. Keep
 close/navigation reachable while long content scrolls; late reads must not replace
 a newer view, and a confirmed submission clears its in-progress message.
+A signed-in panel shows the current account beside Sign out: optional picture,
+then display name, combined first/last name, or verified email. Missing/broken photos
+use initials. Render names as text; accept only bounded HTTPS picture URLs and
+respect the app's image CSP. Clear account presentation on sign-out/account change.
+Use the existing own-session response, with no additional polling/model/provider
+lookup. Display data is separate from identity/permission and never published with
+feedback or forwarded to the managed publisher. Old clients without viewer data
+retain their supported UI. Profile-sharing opt-in follows shared login.
+
 Plain marks and panel-only mounts remain available. The app owns mounting/placement,
 identity, permissions, context and source/deployment; mounting feedback must preserve unrelated streams
 and keyboard behavior. Retain the earlier standalone page/API during migration.
@@ -1142,8 +1243,8 @@ Status: #144 implements the form compiler, local parser and opt-in form installa
 <a id="request-templates-two-product-layers-and-distribution"></a>
 ### Two product layers and distribution
 
-1. **Reusable framework:** schema/template language, form projections, resolution-protocol and response conventions, validation and adapter support. The skill's [starter catalog](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/catalogs/skill.json) declares four general form/protocol pairs: feedback, feature, bug and question/help. Clients may adopt these or define their own pairs under their existing authority. No installation automatically activates a form or process.
-2. **Application-owned definitions:** a particular app uses the framework for its own needs. Yolo Dev is one such client: its [application catalog](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/catalogs/yolo-dev.json) owns hosting registration/change and their service protocol/processes. These are not general starter forms/protocols shipped for clients to install into their own issue intake. The [independent client example](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/catalogs/example-client.json) demonstrates the same ownership boundary.
+1. **Reusable framework:** schema/template language, form projections, resolution-protocol and response conventions, validation and adapter support. The skill's [starter catalog](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/catalogs/skill.json) declares four general form/protocol pairs: feedback, feature, bug and question/help. Clients may adopt these or define their own pairs under their existing authority. No installation automatically activates a form or process.
+2. **Application-owned definitions:** a particular app uses the framework for its own needs. Yolo Dev is one such client: its [application catalog](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/catalogs/yolo-dev.json) owns hosting registration/change and their service protocol/processes. These are not general starter forms/protocols shipped for clients to install into their own issue intake. The [independent client example](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/catalogs/example-client.json) demonstrates the same ownership boundary.
 
 Every form has a required, versioned **resolution protocol**, including the four general forms. Protocols explain interpretation, clarification, disposition, resolution/evidence and follow-up, tailored to the form. A business milestone graph remains optional; ordinary feedback needs no custom service state machine. Protocols may share conventions or be reused across forms without losing an explicit binding.
 
@@ -1177,7 +1278,7 @@ The two layers above are the product boundary. Internally the framework represen
 3. **Optional business process:** service milestones, named actions and evidence-check references. Ordinary discussion/development feedback can omit this graph while retaining its resolution protocol.
 4. **Response:** shared envelope binding interpretation/disposition, covering outcomes, optional milestone, next actions, evidence and typed result to an identified request snapshot and protocol.
 
-The [protocol schema](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/schemas/protocol.schema.json) describes bounded named stages and handling requirements; the [catalog schema](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/schemas/catalog.schema.json) groups exact template/protocol/process versions for a starter or application pack. These are declarative procedures consumed under existing receiver authority, not executable workflow code. A role or policy binding still comes from the independently trusted target configuration.
+The [protocol schema](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/schemas/protocol.schema.json) describes bounded named stages and handling requirements; the [catalog schema](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/schemas/catalog.schema.json) groups exact template/protocol/process versions for a starter or application pack. These are declarative procedures consumed under existing receiver authority, not executable workflow code. A role or policy binding still comes from the independently trusted target configuration.
 
 JSON Schema Draft 2020-12 validates the definitions and payload shapes. The initial authoring files are JSON; a YAML spelling may be added by an adapter without changing the data model. No bespoke expression language, inheritance, scripts, loops, event triggers or template evaluation is required. Core extension points are namespaced templates, resolution protocols, optional processes, pack catalogs, check/action identifiers and result schemas, not arbitrary executable plugins.
 
@@ -1186,7 +1287,7 @@ These parts are independent of a particular UI. GitHub Issue Forms are one rende
 <a id="request-templates-template-language"></a>
 ### Template language
 
-[`template.schema.json`](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/schemas/template.schema.json) defines the outer structure. Each definition has `format_version: 1`, a namespaced `id`, exact semantic `version`, `mode`, title/description, `input_schema`, `form.fields`, required `protocol` identity, optional `process` identity, and `result_schema`.
+[`template.schema.json`](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/schemas/template.schema.json) defines the outer structure. Each definition has `format_version: 1`, a namespaced `id`, exact semantic `version`, `mode`, title/description, `input_schema`, `form.fields`, required `protocol` identity, optional `process` identity, and `result_schema`.
 
 For example, a client-owned template can declare:
 
@@ -1221,7 +1322,7 @@ For example, a client-owned template can declare:
 }
 ```
 
-The complete [client example](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/templates/example.report.export.json), its [resolution protocol](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/protocols/example.report.resolution.json) and its [process](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/processes/example.report.export.json) require no core format change. They are illustrations, not installed app behavior or a new supported hosting product.
+The complete [client example](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/templates/example.report.export.json), its [resolution protocol](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/protocols/example.report.resolution.json) and its [process](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/processes/example.report.export.json) require no core format change. They are illustrations, not installed app behavior or a new supported hosting product.
 
 V1 form input is a flat, closed object with bounded strings, string choices, arrays of string choices, booleans and bounded safe integers. Input keys are stable ASCII identifiers; each is rendered once. `required` comes from the input schema, not a separate UI rule. Optional fields may be omitted; optional empty native text answers normalize to absence, while required whitespace-only text is incomplete. Preserve nonempty user text verbatim; reject unsupported values rather than coerce strings into numbers/booleans. Native form choice labels equal their wire values in v1.
 
@@ -1232,7 +1333,7 @@ Definitions are adopted from trusted, identified source revisions. New namespace
 <a id="request-templates-processes-describe-fulfillment-not-execution-permission"></a>
 ### Processes describe fulfillment, not execution permission
 
-[`process.schema.json`](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/schemas/process.schema.json) defines roles, initial state, named actions, states and explicit transitions. A state names useful next actions. A transition declares the acting role and required evidence-check IDs. Action prose explains a next step; it is data, never shell/agent instructions to execute automatically. Check IDs identify separately trusted implementations or recorded procedural review. They are not expressions supplied by the requester, and a checked box or schema-valid report cannot satisfy them by itself.
+[`process.schema.json`](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/schemas/process.schema.json) defines roles, initial state, named actions, states and explicit transitions. A state names useful next actions. A transition declares the acting role and required evidence-check IDs. Action prose explains a next step; it is data, never shell/agent instructions to execute automatically. Check IDs identify separately trusted implementations or recorded procedural review. They are not expressions supplied by the requester, and a checked box or schema-valid report cannot satisfy them by itself.
 
 The receiver binds a role to its recognized identities/policy outside the template. Publishing a definition with an `operator` role does not make its author an operator. Unknown action/check implementations may be displayed as unsupported, but block affected fulfillment effects. No automatic role creation, permissions change or credential delegation is allowed.
 
@@ -1246,7 +1347,7 @@ requested -> approved -> awaiting_setup -> verified -> active
                                                      retired
 ```
 
-The [complete graph](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/processes/yolo_dev.hosting.registration.json) also defines resumption and retirement before activation. Each move requires current authority and evidence; this picture is not an unattended workflow. `approved` means the name was admitted, `verified` means acceptance evidence was checked, and `active` requires actual protected routing. A historical activation is not proof the app remains healthy. Record observation time and verify again before consequential use.
+The [complete graph](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/processes/yolo_dev.hosting.registration.json) also defines resumption and retirement before activation. Each move requires current authority and evidence; this picture is not an unattended workflow. `approved` means the name was admitted, `verified` means acceptance evidence was checked, and `active` requires actual protected routing. A historical activation is not proof the app remains healthy. Record observation time and verify again before consequential use.
 
 Every non-initial state is reachable, every action/check/role reference resolves, and terminal states have no outgoing transitions/actions. A hosting `active` state is intentionally nonterminal: it may later be suspended or retired. Administrative correction/reopening retains the previous record and explanation; no definition edit silently rewrites old process meaning. Additional transitions require a new exact definition version and explicit reconciliation, not a forged history.
 
@@ -1255,7 +1356,7 @@ Do not map these milestones onto `yolo:state:*`. A registration can be `awaiting
 <a id="request-templates-structured-response-and-resume"></a>
 ### Structured response and resume
 
-[`response.schema.json`](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/schemas/response.schema.json) is the common envelope. It includes:
+[`response.schema.json`](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/schemas/response.schema.json) is the common envelope. It includes:
 
 - Format version; issue repository, number and API node identity; normalized input digest and original source-body digest/observation time.
 - Exact template and required resolution-protocol IDs/versions/content digests; optional process ID/version/digest and current business state.
@@ -1287,14 +1388,14 @@ Serialize response updates per issue, re-read before writing and verify the save
 
 GitHub's form answers become Markdown, not typed REST properties. A chooser description, Markdown instruction block or native field ID alone is not submitted template metadata. The reserved prefilled input carries identity into the body and cannot collide with an app field; edits remain untrusted and must match an installed allowed definition. A later edit/API submission can bypass native form constraints. Human-friendly headings are not a reliable typed field-ID transport. The parser must pin the exact form version/heading map, reject duplicate/missing/ambiguous sections for structured actions and preserve raw source. Test headings/code fences/options/sentinels embedded in free text; never guess a privileged input. For ambiguity, retain feedback and request confirmed structured input. An app/harness can submit a schema-valid payload directly through an authorized issue body/comment; its marker remains untrusted data.
 
-The six [native form snapshots](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/requests/github-forms) illustrate the native projection; generated client forms are installed only on explicit selection, not by a skill upgrade. They warn that submissions are public and exclude secret fields. Private client ownership checks need an actual private channel before use; do not force disclosure of private repository names, account IDs, allowlist emails, tokens, plans/state or protected artifacts. Result URLs must not be bearer links. Public status can name a readiness check without disclosing its sensitive evidence.
+The six [native form snapshots](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/requests/github-forms) illustrate the native projection; generated client forms are installed only on explicit selection, not by a skill upgrade. They warn that submissions are public and exclude secret fields. Private client ownership checks need an actual private channel before use; do not force disclosure of private repository names, account IDs, allowlist emails, tokens, plans/state or protected artifacts. Result URLs must not be bearer links. Public status can name a readiness check without disclosing its sensitive evidence.
 
 Client apps can render their own definitions or use the generic feedback fallback. Adopting the skill alone does not expose a form, install a process, grant a role or contact a publisher. No arbitrary templates fetched from submitted URLs are loaded, and no client code/configuration/artifact executes with operator administration credentials. Common instructions arrive in identified skill releases; per-request responses arrive through the saved issue record.
 
 <a id="request-templates-portable-form-adapter--144"></a>
 ### Portable form adapter — #144
 
-The matching prebuilt `yolo-check requests` helper provides local `inspect`, `render`, `normalize`, `pack` and explicit `install` operations. These local operations need no Python/Go runtime, API call, workflow executor or credential selection. The separately configured authenticated operations below reuse existing authorized GitHub access. Ordinary skill installation carries only the immutable starter pack; it does not install issue intake. Adopt/commit native forms through a separately authorized client change. Authenticated responses/resume/monitoring have their separate #145 acceptance and [standalone procedure](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/skills/yolo/references/request-responses.md); input validation alone cannot establish them.
+The matching prebuilt `yolo-check requests` helper provides local `inspect`, `render`, `normalize`, `pack` and explicit `install` operations. These local operations need no Python/Go runtime, API call, workflow executor or credential selection. The separately configured authenticated operations below reuse existing authorized GitHub access. Ordinary skill installation carries only the immutable starter pack; it does not install issue intake. Adopt/commit native forms through a separately authorized client change. Authenticated responses/resume/monitoring have their separate #145 acceptance and [standalone procedure](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/skills/yolo/references/request-responses.md); input validation alone cannot establish them.
 
 A pack has `catalog.json`, `index.json` and selected `templates/`, `protocols/`, `processes/` JSON files named `id@version.json`. Index format 1 binds the catalog and every definition by relative path and SHA-256; its exact digest is supplied from independently trusted configuration or a verified release manifest. Reject missing/extra files, pack-root/member aliases, duplicate keys, unresolved/conflicting identities and unsupported versions before use. Packs never fetch definitions. The official starter catalog contains exactly four `yolo.*` pairs and no processes; client packs cannot redefine `yolo.*` or claim starter kind. The matching executable binds the exact official starter index digest; recomputing a modified pack's index cannot impersonate that release. `pack` prepares reviewed local definitions from one catalog and directory; same identity with different bytes is a conflict, identical repeats are harmless. This is authoring, not trusting a newly produced digest.
 
@@ -1511,13 +1612,13 @@ Read-only check returns observed continuation evidence and names `work` as the r
 
 Publisher acceptance exercises [standalone distribution](#assisted-development-acceptance) on disposable ordinary repos: portable complete information, useful native layout, missing intent/access, proposal versus accepted setup, repeat-init/history, legacy migration/dual markers, incompatible/offline observations and repaired intermediate violations.
 
-For dry run, observe source preservation/no GitHub writes, a complete retained diff and working review commands. For intent bootstrap, observe informed purpose-led proposals/interviews and correct layer boundaries without fabricated acceptance or blanket protection. These trials validate artifacts; target qualification and fresh continuation require separate actual evidence. L2 also needs demonstrated [runner controls](#issue-delivery-acceptance-before-unattended-activation).
+For dry run, observe source preservation/no GitHub writes, a complete retained diff and working review commands. For intent bootstrap, observe informed purpose-led proposals/interviews and correct layer boundaries without fabricated acceptance or blanket protection. These trials validate artifacts; target qualification and fresh continuation require separate actual evidence. L2 also needs demonstrated [runner controls](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/specs/issue-delivery.md#acceptance-before-unattended-activation).
 
 
 <a id="assisted-development-assisted-distribution"></a>
 ## Assisted distribution
 
-**Publisher artifact requirements.** Package the [protocol](#operating-protocol-operating-protocol) and [onboarding process](#onboarding-onboarding-and-check) so a target harness can operate without this checkout or prior chat. The [candidate skill](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/skills/yolo/SKILL.md) implements them; observed qualification remains separate.
+**Publisher artifact requirements.** Package the [protocol](#operating-protocol-operating-protocol) and [onboarding process](#onboarding-onboarding-and-check) so a target harness can operate without this checkout or prior chat. The [candidate skill](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/skills/yolo/SKILL.md) implements them; observed qualification remains separate.
 
 <a id="assisted-development-standalone-bundle"></a>
 ### Standalone bundle
@@ -1565,7 +1666,7 @@ Use `AGENTS.md` as the ordinary entrypoint. Install thin [Claude](https://code.c
 
 Apply [instruction provenance](#repo-layout-instruction-provenance) to entrypoint prose: link accepted purpose/authority, reconcile unsupported derived wording, and retain protected or unresolved decisions according to their evidence. Native discovery and `documents.instructions` identify a loading route, without authenticating the text's ownership or acceptance.
 
-Ordinary requests use [work](#activities-work-shared-development-procedure) without per-session manual invocation. YOLO self-use follows the same identified publication/adoption route; a mutable authoring link cannot upgrade or qualify it. Older [protocol](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/skills/yolo/references/assisted-protocol.md)/encoding remain compatibility material.
+Ordinary requests use [work](#activities-work-shared-development-procedure) without per-session manual invocation. YOLO self-use follows the same identified publication/adoption route; a mutable authoring link cannot upgrade or qualify it. Older [protocol](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/skills/yolo/references/assisted-protocol.md)/encoding remain compatibility material.
 
 <a id="assisted-development-release-selection"></a>
 ### Release selection
@@ -1616,63 +1717,1714 @@ For each claimed harness/version, launch a fresh session after one installation,
 <a id="issue-delivery-issue-delivery-runner"></a>
 ## Issue delivery runner
 
-**L2 design; runner unimplemented.** Automate the [shared work procedure](#activities-work-shared-development-procedure), not a second protocol. AI plans/adapts; runner reconciles facts and enforces operation preconditions.
+**Publisher design contract; alpha.61 supplies manual read-only bootstrap only.** Automate the [shared work procedure](#activities-work-shared-development-procedure) in an isolated worker. The harness reasons; the controller is programmatic. These source contracts do not activate L2 or amend an adopted target pin. [Story #373](https://github.com/normzhou/yolo-dev/issues/373) separates contract, implementation and live qualification gates.
+
+<a id="issue-delivery-immediate-manual-poc-boundary"></a>
+### Immediate manual PoC boundary
+
+The November11 maintainer replan selects one manually started Pi/OpenRouter cost-
+model run on one explicitly authorized private repository, ending in an original
+checkpoint and draft PR plus confirmed stop/known credential cleanup. #376 owns
+the minimal runtime/artifacts; #107 owns the actual capped live proof. The existing
+manual work candidate must return at this proposal boundary, without invoking
+Ready, CI wait, merge or source-publication stages. Keep the lower-level future
+components unexposed on this route; their design below belongs to deferred #486.
+
+Independently verify the original repository/issue/run, finished checkpoint/head
+and native draft-PR subject. A successful PoC command reports that proposal and
+cleanup only; work/delivery/L2 qualification remain false. Keep replacement and
+GitHub/provider-effect uncertainty independent, even when proposal completion is
+reported. No signing/management key enters the worker, no write-capable worker
+credential, bypassed current control, replay or automatic retry is introduced.
+The same original grant and scope/access/spend/time limits apply throughout. A zero exit
+code reports the verified draft proposal plus known process/credential cleanup;
+independent effect/replacement blocks still prohibit another run. The result's
+`draft_pr_observed` and original receipt are separate from `work_ready` and
+`source_delivered`, which remain false. Final native readback must match the saved
+original draft subject and both finished checkpoint heads; no CI/delivery verdict
+is inferred.
+
+Support one selected cost model for the first proof. Source qualification uses
+focused relevant safety tests, one native joined proposal/cleanup case and the
+repository's final required regressions/artifact checks. Injected25ms read latency
+and unused-model cross-products are diagnostics/deferred coverage, not prerequisites
+for this milestone. Concrete observed failures may justify later work. This narrows
+the next deliverable; it does not establish the deferred delivery/recovery outcome,
+change an adopted target pin or grant live spend/resources/automatic activation.
+
+For the November11 #107 trial, the selected cost profile keeps the identified
+DeepSeek Flash1017 model and restricts every Pi inference request to first-party
+`deepseek` through OpenRouter: `only: ["deepseek"]`, `allow_fallbacks: false`,
+`require_parameters: true`. Use Pi's native `compat.openRouterRouting`; verify
+the actual serialized HTTP request, not just the model configuration. A missing
+eligible host refuses rather than silently widening the route. Other roles keep
+their existing selection. Retain explicit worker context/output limits; endpoint
+1M context, implicit caching and unknown precision do not establish larger
+effective harness limits, a cache hit or a precision guarantee. No guessed
+quantization filter, floating in-run alias or routing framework is introduced.
+The accepted30-minute/$10 trial bounds use existing duration/child-key fields;
+they do not change another target or remove the exact human Run requirement.
+
+GitHub Bot GraphQL login uses the base name while REST uses the same name with
+`[bot]`. Match only that known representation after preserving native Bot type,
+node and numeric identity checks; no fuzzy actor alias or worker assertion.
 
 <a id="issue-delivery-first-execution-slice"></a>
 ### First execution slice
 
-Use a user-controlled dev box, foreground operation, one target/selected issue and one coordinator; add intake polling next. GitHub Actions handles CI/CD; the target supplies destination/access. Host outages suspend local work, not already-started Actions.
+Manual runner encoding: `github-bootstrap-read-v1`.
 
-Use isolated workspaces/scoped access with publishing/authority privilege outside untrusted candidates. Credentials/model access are operator inputs, never project-record secrets. Load the active target pin/context. Updates and self-use follow explicit adoption, not mutable publisher source.
+The first public manual runtime exposes a fixed read-only bootstrap, status, local stop and recovery. Bootstrap verifies the complete matching adopted context before App signing-key access, waits for a fresh exact-launch human Run, installs the qualified YOLO environment, checks out the reviewed commit and performs a fixed native GitHub read. It never runs client setup, arbitrary commands, a harness or models. Client readiness remains unverified until the later preparation/work integration. Public write-capable invocation, combined readiness and work-effect reconciliation belong to #376/#107; existing write-lease primitives and their evidence remain available without being exposed by this profile.
 
-Start with a noninteractive reconciliation loop using periodic GitHub polling; foreground launch needs no ongoing terminal answers. Missing maintainer decisions wait in shared records while other authorized work can proceed. A future webhook may wake this same loop sooner; notification delivery cannot be required for recovery or replace reading current state. No public endpoint is required initially.
+Bind `bootstrap-read-v1` into the immutable launch/container identity. Mint only repository-scoped read permissions. The fixed bootstrap executes no candidate code and receives no other service/model credentials, so it has no candidate GitHub/provider write-effect allowance. Legacy or write-capable uncertain effects remain blocked. Before every possible mint, durably record issuance uncertainty; after the provider acknowledges a validated token, persist the latest actual token expiry before publishing it to the worker. A failed/lost acknowledgement or an orphan with no issuance history cannot be cleared from a guessed JWT/request timeout. Recovery first confirms worker termination, then may verify expiry against an authenticated fixed-origin GitHub server Date only when all possible issuances were acknowledged. Local wall time alone cannot clear credentials. Record whether cleanup was revoked, never-issued or expired, preserving the original deadline and run identity.
 
-GitHub/pushed Git hold durable state; caches, checkouts and sessions are disposable. Direct and [app-backed](#request-interface-request-to-result-interface) requests share admission/progress records.
+Local stop persists a private Pause intent before fencing workers, including when the controller journal is busy or GitHub is unavailable. It remains effective until an unedited authenticated human Pause is observed in the configured control ledger. The manual launcher supplies that Pause record for the operator to publish through GitHub; it does not post using the human's credentials. Explicit resume then needs a fresh Run/challenge, with prior worker/credential uncertainty reconciled. A waiting launcher may inspect records while awaiting its first grant; once selected, that authorization object cannot be replaced/rearmed after dispatch. Setup, control-store provisioning and actual L2 activation still require their own accepted authority.
 
-<a id="issue-delivery-logical-agent-boundary"></a>
-### Logical agent boundary
+Host credential boundaries require an explicit fresh native control read on the
+same original authorization object, including when its ordinary poll cache is
+warm. Recheck before private credential access and after loading private inputs
+before issuance/dispatch. Preserve the original Run/challenge/grant/deadline and
+all native principal/repository/adoption/base/history/expiry checks. Pause, a
+replacement Run, failed reads, clock reversal or expiry cannot fall back to cached
+permission or rearm a stopped object. Ordinary bounded poll caching remains.
+These reads are not an atomic transaction with later native effects; independent
+current-policy/fencing checks and live qualification remain required.
 
-| Exchange | Required information |
+The first manual command surface is `yolo-check runner check|bootstrap|status|stop|recover --config <private-json>`; only bootstrap accepts `--resume`. The private configuration binds the target root/repository IDs, runner, named local context, private state directory, existing operator configuration, separate control store/human and verified worker binary/complete bundle. It supplies no authority or endpoint/command override. Check validates local configuration and the complete matching adopted context without GitHub, engine, key or model access. Bootstrap additionally requires a clean reviewed host checkout and fresh native GitHub authorization. Host Git, Docker and gh must resolve outside the target; host Git observation rejects repository filter/include configuration and ignores external diff/text-conversion/monitor hooks and inherited Git configuration overrides, so reading context does not execute client tooling. Emergency local status/stop/recovery use the private operational binding even if the checkout or key is unavailable; status is observational and stop must not wait on the controller's lifetime journal lock. Bound each local engine observation/fencing command to30 seconds so retained worker history or a slow engine cannot make emergency controls wait indefinitely.
+
+A local stop has a fresh random `stop_id`. An authenticated Pause may optionally carry this digest; ordinary Pause remains valid without it. Clearing an outstanding local intent requires that exact `stop_id` in the current native Pause, explicit resume, a fresh exact-launch Run, and an atomic nonce comparison under a separate short-lived Pause-file lock. Every new local stop supersedes the nonce, so a concurrent stop cannot be erased by an older resume. Keep the intent until the selected fresh Run is ready; neither an old Pause nor restarting a process acknowledges it.
+
+<a id="issue-delivery-manual-pi-preparation-candidate"></a>
+#### Manual Pi preparation candidate
+
+Pi preparation encoding: `github-pi-prepare-v1`.
+
+The candidate `runner prepare --config <private-json> [--resume]` reuses the
+manual control challenge, private controller state, exact adopted context and
+stop/recovery path. Its configuration explicitly selects the preparation policy,
+one model role, positive micro-USD ceiling, reviewed client lock digest and an
+absolute owner-only management-key file outside the target. Require the matching
+publication's `pi_prepare` capability; an older bootstrap bundle does not opt in.
+Check remains metadata-only and never opens either credential file.
+The reviewed client digest retains the environment check's existing definition:
+SHA-256 of the canonical filename-to-content-digest inventory for `mise.toml`
+and `mise.lock`, rather than the raw lock-file hash. No host client task runs
+to calculate it.
+
+Bind these nonsecret inputs into the exact human Run before credential access.
+Recheck the unchanged configuration and clean target after the human wait.
+Only then read the existing management key into controller memory, using no
+environment/.env fallback. The native admitted lease supplies one bounded child
+to Pi; the management key never reaches the worker or journal. Preparation
+always uses read-only GitHub credentials, no work issue and no write promotion.
+Successful independent combined readiness may report `client_ready`, while
+`work_ready` remains false. Report replacement/effect blockers independently;
+success cannot clear pending provider effects or authorize a retry/work run.
+
+This source entrypoint requires joined native-controller qualification and a
+coherent release before publication. Its presence creates no live budget grant,
+target activation or automatic execution. Public work retains its separate
+native enforcement and prior-effect prerequisites.
+
+Explicit `runner recover` may open the configured private model management
+credential after owning the journal and confirming the worker stopped. Recover
+only acknowledged model identities already bound to that journal's original
+grant. Verify management role and current native exact-key metadata, disable
+that key if necessary and independently read back disabled/expired state before
+persisting credential cleanup. An expired original run may still be cleaned up;
+its grant/deadline cannot be renewed. Recovery never creates/lists/guesses keys,
+delegates credentials or clears provider/GitHub effects. Missing/foreign/unknown
+identity, stale metadata, lost access or failed durability retains the blocker.
+`status` and local `stop` keep working without either credential; recovery's
+model cleanup failure must not misreport already confirmed native termination.
+
+Start manually on one operator-controlled Mac, with one repository, coordinator and writer. Prove bootstrap, work and recovery before enabling periodic GitHub intake. Polling later wakes the same reconciliation loop; webhooks and a public endpoint are unnecessary. Host outages suspend workers, not already-started Actions. Targets retain their declared checks and delivery destinations.
+
+The initial qualification profile is Apple Silicon macOS, a dedicated Colima VM using the Docker runtime, and a Linux ARM64 worker from the upstream Dev Containers Ubuntu 24.04 base. Select Colima's VZ backend on compatible hosts; qualify exact OS/runtime versions, image digest, resources and mount/network configuration before claiming support. [Colima installation](https://colima.run/docs/installation/), [configuration](https://colima.run/docs/configuration/) and [runtimes](https://colima.run/docs/runtimes/) document these facilities; their availability is not YOLO qualification. Do not change the operator's unrelated VM, Docker context or workloads. Native macOS builds, x86 emulation and cloud/multi-tenant provisioning are separate profiles.
+
+The host bootstrap must handle absent development tools and explicit administrator steps, then open authenticated local setup. YOLO supplies versioned installers/checks, not a worker-image release line. Pin the selected upstream image by digest and verify installer/tool/skill provenance. A supported profile records tested versions and resource requirements; until then readiness is unverified, not universally supported.
+
+<a id="issue-delivery-controller-and-worker-boundary"></a>
+### Controller and worker boundary
+
+| Component | Responsibility |
 | --- | --- |
-| Runner → agent | Target/current revisions, active rules/design/grant, requests/plan/control, executor/handoff/checkpoint, checks/delivery and new feedback/limits. |
-| Agent → runner | Interpretation/reason, acceptance/plan, patch/pushed work, significance/governing changes, requested operation/revision/destination and user explanation. |
-| Runner → GitHub | Decision/progress, operation intent, actual object/revision/result, reconciled summary/next action. |
+| Trusted controller | Authenticate controls; reconcile configured repository IDs, accepted rules/grant, Pause, writer ownership, limits and actual GitHub effects; bootstrap and supervise workers; keep signing keys and privileged operation capability outside candidates. It never performs model reasoning or interprets project prose/logs to decide work. |
+| Worker harness | Run inside the isolated worker with checkout, tests and dependencies. Load the pinned YOLO skill and active target rules; reconcile, reason, prepare/repair the client environment, perform `yolo work` and record decisions/progress through GitHub. |
+| GitHub and trusted gates | Hold shared requests, plans, PRs/checks, control and operation receipts. Enforce accepted-base authority/check/merge restrictions outside candidate control; trusted publication follows the target's authorized route. |
+| Authenticated maintainer | Steer intent and control Run/Pause/resume within recognized target authority. Installation/pairing alone supplies no repo grant or L2 approval. |
 
-Use existing harness tools; no new messaging service. An agent's claim cannot authorize a privileged action.
+The controller may run on the host or in a separate trusted controller container. An authenticated web endpoint belongs to that trusted component, never a candidate-controlled process with signing privileges. Workers receive no host/container-engine socket, arbitrary host-home mounts, signing keys, human sessions or other jobs' credentials/data. Candidate code can use any credential placed alongside the harness; do not describe that credential as hidden from the candidate.
 
-<a id="issue-delivery-operations-and-preconditions"></a>
-### Operations and preconditions
+For v1, use normal Git for local source changes and `gh` for reads. A small trusted
+writer outside the candidate owns bounded Git transfer, push/PR/checkpoint intents
+and permitted merge/publication. Workers receive no GitHub mutation credential or
+arbitrary endpoint/ref relay. GitHub remains the shared work state; the controller
+has no LLM. Retain the existing [app-feedback bridge](#request-interface-request-to-result-interface) and its
+requester/private-thread rules. This selects the bounded write portion of #364;
+the broader Git + YOLO bridge remains deferred. The former native worker-write
+route is superseded/unfulfilled for v1; old records and qualification gaps stay
+historical, and cannot become broker clearance.
+
+<a id="issue-delivery-bounded-trusted-writer"></a>
+#### Bounded trusted writer
+
+Bind every request to the current original run/invocation, selected stable
+repository/issue identity, reviewed base and exact candidate head. Use a fixed
+run branch derived by trusted code; the candidate chooses no remote URL,
+credential, arbitrary ref or API endpoint. Independent current authority,
+Pause, limits and final readiness apply at each external operation. Append exact
+intent under the existing journal owner before a possible push/PR/checkpoint or
+merge/publication; reconcile native results before retry or replacement. An
+unknown response stays pending. Worker claims never mint protected approval,
+trusted check execution, delivery or provider settlement.
+
+A distinct internal `broker-read-v1` credential profile always requests and
+validates only the exact reduced read permission set, including every renewal.
+Its immutable binding/digest differs from native work; generic write promotion
+must refuse without running write gates or minting mutation credentials. Require
+original scoped mint intent/acknowledgement and cleanup/current authority as for
+other leases. No worker-token absence proves delegated writer effects absent.
+The private typed writer/Pi supervisor requires its trusted native dependencies
+and original joint reservations before create/model delegation. Public configuration
+remains closed; recognizing the credential policy supplies no work grant or fallback.
+
+First import gate: accept one bounded full SHA-1 Git bundle advertising only its
+exact HEAD, with no prerequisites or extra refs. Bind it to an owned known run,
+original invocation and reviewed client base. Preflight compressed bytes, pack
+object count, expanded and delta-result bytes; bound native runtime/output too.
+Import into a fresh private bare quarantine outside the worker/checkout, with a
+trusted Git executable and empty controlled environment/config/template/hooks.
+Verify native object integrity, commit types, reviewed-base ancestry and absence
+of extra unreachable objects. Never check out candidate files, run client code,
+load candidate config/alternates or follow remotes/submodules/filters/helpers.
+Return a synced scoped local artifact only after current authorization recheck;
+local validation is not a push/merge grant or an external-effect receipt.
+
+The source import candidate currently supports at most 16 MiB compressed,
+16384 objects, 16 MiB per expanded object and 128 MiB total expanded and reconstructed
+delta-result bytes, with a 60-second native-validation deadline within the original run deadline. Refuse
+unsupported/thin/oversized data rather than widening a limit or fetching a base.
+These conservative implementation bounds may restrict supported client history;
+qualification must report that limit, never drop history or silently export a
+shallow/partial substitute. Current source supplies no public writer dispatch.
+
+These fixed history bounds follow actual local YOLO Dev full-history measurement
+(11187 objects, about96MB reconstructed and a10.3MB largest object); the former
+4096/64MiB/8MiB profile excluded this project. Qualify the same full bundle through
+strict native import with the unchanged compressed/time/thread limits before
+claiming support. Larger histories still refuse; resource qualification supplies
+no GitHub/App identity, publication authority or live L2 qualification.
+
+<a id="issue-delivery-host-only-first-push-credential"></a>
+#### Host-only first-push credential
+
+Use a separate controller-held credential lifecycle, never a worker lease with
+a substitute delivery/termination target. Bind issuance to the exact original
+scope and prepared pending push intent. Request only metadata read and contents
+write for one stable repository; PR/checkpoint permissions need their own typed
+operation. Verify native App/installation/account and token repository scope.
+Require current authority/readiness and durable possible-mint intent before
+POST, then durable acknowledgement of the validated token/actual expiry before
+host transport can use it. Signing key/JWT/token stay outside candidate context,
+arguments, public JSON and receipts; the private acknowledgement sink is trusted
+controller code, not a candidate callback.
+
+One lifecycle permits at most one possible mint, with no automatic renewal or
+retry after refusal or a lost response. Recheck original scope/current authority,
+cancellation and deadline around persistence and native I/O. Cleanup may revoke
+known tokens or verify native unusability; a missing response or acknowledgement
+remains issuance uncertainty. Token cleanup proves neither transport termination
+nor external-effect settlement. This internal credential component alone enables
+no public work route: the existing journal owner must supply original-scope
+persistence/current guards and the bounded transport before integration.
+
+Reserve a separate known never-issued host credential state with the original
+broker launch. Legacy omission is readable but unknown/blocking, never a clean
+state that can be attached retroactively. Keep host issuance uncertainty and
+acknowledged token references separate from renewable worker credential flags.
+Before issuance sync the exact intent's possible mint; sync its secret in an
+owner-only unaliased controller file before acknowledging the reference in the
+existing journal. Failed/lost persistence blocks reuse. Recover only acknowledged
+references through native revocation/unusability, without signing keys or minting;
+missing/foreign caches and unacknowledged issuance remain blocking. Preserve all
+independent process, worker credential, GitHub/provider and push-intent facts.
+Marshal these state callbacks through the lifetime journal owner when native
+credential I/O runs off-owner; no second state writer or recovery queue.
+
+<a id="issue-delivery-first-trusted-push-intent-journal"></a>
+#### First trusted push-intent journal
+
+Reserve the broker writer state atomically with a new original run, before
+possible worker creation, under the existing journal owner. Missing legacy,
+native or orphan state cannot be retrofitted after admission. A missing writer
+reservation on a broker record remains unknown and blocks replacement.
+
+Accept a push intent only from the validated private Git artifact for that same
+original controller/run/invocation/authority/issue/base/head/ref and deadline.
+Persist a fresh trusted operation identity, exact artifact receipt and an
+explicit zero-old-head compare-and-swap expectation for this first branch push before
+returning; one unresolved push intent blocks another request, including an
+identical retry. Before future native transport, sync a monotonic possible-
+dispatch fence for that exact intent and raise the global GitHub-effect flag in
+the same durable write. Persistence failure or changed current
+scope/authority stops dispatch; unknown acknowledgement cannot reset the fence.
+
+Local recovery may record only an unsent intent after independently confirmed
+termination when dispatch was never possible. Retain the original identity and
+receipt. An unsent disposition is a lifetime intent fact: native restart may
+invalidate independent process/credential knowledge but cannot erase/rearm it.
+Never clear a possible dispatch from exit, token cleanup, PR/check
+success or a later Run. Local push bookkeeping resolves no global GitHub or
+provider effect, changes no grant/deadline and supplies no public write route.
+Native positive readback and terminal transport/operation evidence are separate
+from global effect settlement. Status shows only saved nonsecret facts, with no
+key/network access.
+
+<a id="issue-delivery-trusted-draft-pr-intent"></a>
+#### Trusted draft-PR intent
+
+Reserve known empty PR-creation state with each original broker run. Only a
+native-confirmed first-push receipt can prepare one PR intent. Derive its head
+branch from the original push; observe the repository's default branch and require
+its native commit to equal the reviewed base. The worker supplies only bounded
+UTF-8 title/body text. Trusted code appends the run/issue/full-scope provenance and
+fresh intent marker. The first create requests a draft PR, with maintainer edits
+disabled; ready-for-review, updates and merge remain later operations.
+
+Sync exact intent and parent effect fence before a possible create. No second
+intent or create attempt is permitted after the possible boundary. Read-only
+reconciliation enumerates the fixed head's complete bounded native PR set and
+reads the single matching PR: exact repository identities, App bot, title/body,
+head/base SHAs/refs, open draft state and no merge. Ambiguous, missing, changed or
+incomplete results keep intent pending without replay. Readback after stop/expiry
+can record a native receipt, never permission to merge or clear independent
+GitHub/provider effects. Legacy missing knowledge blocks replacement rather than
+being initialized. This internal journal/readback slice has no credential issuer,
+create dispatch or public worker route; those integrations remain separately gated.
+
+The internal fixed-create adapter requests only metadata-read/pull-requests-write
+for the original repository. Before mint, recheck the current native default base,
+exact run head and empty native PR set. Save the original mint attempt, privately
+persist the validated token before acknowledging its reference, then recheck
+current authority and save the possible-create fence before the fixed draft POST.
+Only exact native readback can acknowledge creation, including a lost POST response;
+there is no second mint/create attempt. Native cleanup/keyless recovery handles
+only known tokens; unknown issuance stays fenced. New original reservations have
+known empty credential state, while legacy omission stays unknown. No signing key
+or write token enters the worker. Cleanup and a PR receipt grant no merge,
+delivery or GitHub/provider-effect settlement. This remains internal until the
+separate typed worker/public Pi and live qualification gates pass. See GitHub's
+[native create contract](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request).
+
+Local runner status reports each recorded original host writer role separately:
+push, checkpoints and PR creation. Missing legacy knowledge is unknown; only a
+known never-issued state or native-confirmed unusable token counts as clean.
+The aggregate GitHub credential result includes worker access and all host writer
+roles. Read-only status reads no token/key/cache and makes no credential request.
+After native termination, explicit local recovery may revoke exact known cached
+writer tokens without the App signing key. Continue unaffected role cleanup when
+another role is unknown; preserve per-role failures/durability and every independent
+publication, GitHub/provider, pause and termination fence. These are recorded-run
+facts, not a whole-account token inventory or proof of recovery after state loss.
+No cleanup route may issue a credential, replay a write, or infer merge/delivery.
+
+<a id="issue-delivery-typed-writer-assembly"></a>
+#### Typed writer assembly
+
+The internal worker-facing data contract is a closed bounded union: one structured
+checkpoint or one change proposal (exact head, full bundle digest and bounded
+PR prose), plus the full original-scope digest. It carries no endpoint, branch,
+credential, shell command or authority input. Freeze input before asynchronous
+owner/native stages. Controller-only services and signing material cannot be
+serialized or returned. Responses contain only scoped native receipts and may
+retain partial progress alongside an error; they never attest delivery.
+
+Reuse the existing checkpoint owner and publisher/PR paths. A change requires the
+exact confirmed push and, before a new PR write, the original publisher's known
+native termination and verified host-push token cleanup. Repeated exact requests
+can read back known PR/checkpoint facts; pending/unknown push or mint is not
+replayed. Changed scope/head/bundle/prose refuses reuse. Marshal all journal and
+current-authority callbacks through the one existing owner; cleanup never grants
+replacement. This assembly supplies no worker transport, public Pi path or
+merge/delivery/provider-effect clearance.
+
+<a id="issue-delivery-worker-writer-transport"></a>
+#### Worker writer transport
+
+Use one bounded transient request/bundle/reply slot in the original worker's
+session directory. The helper submits the closed typed request, never a signing
+key, endpoint or remote ref. Container identity and the controller's original
+journal scope authorize routing; worker context/reply files confer no authority.
+GitHub remains work state and native intents/receipts remain in their existing
+owner. This slot is transport, not another work queue.
+
+Initial staging must be exclusive; an existing or partially staged directory is
+not reset. Freeze bounded native regular-file reads and exact bundle digests
+before dispatch, recheck original running worker/current scope, and return only
+nonsecret scoped native receipts or unresolved status. A lost reply/worker timeout
+retains the request and all native uncertainty. Exact repeat uses existing
+reconciliation, never automatic push/mint replay. A matching reply permits reuse
+of the transient slot even when the operation is unresolved; its native intent
+continues to fence unsafe writes. Candidate-edited replies cannot clear controller
+state or certify delivery. The helper waits finitely and preserves partial data.
+No listener/port, host share, engine socket or additional worker secret is added.
+Public Pi/coordinator dispatch, trusted merge/delivery and live qualification stay
+separate gates.
+
+<a id="issue-delivery-broker-pi-launch"></a>
+#### Broker Pi launch
+
+For the selected read-only worker profile, bind the Pi program to the original
+writer context and checkpoint source before launch. Use the typed worker helper
+for checkpoints/changes; do not initialize the legacy worker-local publisher or
+promote a worker credential. Normal Git and read-only gh remain available.
+
+Writer staging exclusively reserves the whole run session, including its helper
+slot, and makes the session writable by the client UID. Pi verifies that exact
+nonsecret context and exclusively creates its agent directory before reading a
+model credential. Existing/partial sessions are not reset or reused. These
+launch inputs confer no authority; the controller independently binds and checks
+each write. The public coordinator remains closed until concurrent servicing,
+owner cancellation/draining and all current native/provider/effect gates are joined
+and qualified.
+
+<a id="issue-delivery-worker-writer-process-lifecycle"></a>
+#### Worker writer process lifecycle
+
+Run typed request servicing alongside the original worker command under that
+run's deadline and original journal-owner callbacks. Process exit, transport
+status and native write uncertainty are separate facts. On a known command exit,
+stop accepting another servicing pass and drain the already-started pass under
+the original deadline and current native controls; normal exit must not cancel
+that pass or poison current authorization. A command error, servicing failure,
+parent cancellation or deadline still cancels the companion and drains both
+before returning to the owner. The supervisor retains its journal lock until
+actual pipeline completion; an elapsed cleanup wait cannot release ownership
+while that pipeline is alive. Native command interruption still requires
+independently confirmed stop; no local completion clears an intent or permits
+replacement. On successful completion, also consume/join any already-started
+native model/checkpoint/PR observation before final checkpoint readback and normal
+supervisor cancellation. Use its ordinary monotonic acceptance/refusal rules;
+normal cleanup must not cancel a healthy read and poison the original authorizer.
+Actual cancellation/Pause/deadline/error still cancels, fences and joins before
+owner release. Keep servicing bounded and model-free; preserve useful partial
+work. This internal assembly supplies no new authority.
+
+<a id="issue-delivery-broker-supervisor-assembly"></a>
+#### Broker supervisor assembly
+
+Reserve the original Pi/model/checkpoint/Git-writer bindings together before
+creating a broker worker. Require a trusted controller-side native reader,
+current broker-policy check and fixed host Git; worker settings cannot supply
+those capabilities. Keep renewable worker App credentials read-only throughout
+the run, with no promotion or legacy worker-local publisher.
+
+Obtain final combined readiness and effective original model budget/current
+controls before delegation and typed publication. After readiness/model admission,
+the host publishes the initial working checkpoint from its original run and saves
+its native observation before delegating inference. This records an active run,
+not task delivery. Pi continues at sequence2; missing or rolled-back checkpoints
+remain errors. Stage Pi and writer context from the same original record. Service requests through the one journal owner
+and drain before releasing it; stop, credential cleanup, native effects and
+delivery remain separate. Public runner configuration/activation still requires
+its independently qualified native policy and coherent published runtime.
+
+<a id="issue-delivery-native-publication-verification-observations"></a>
+#### Native publication verification observations
+
+Before publication admission, collect read-only evidence for the original confirmed
+push and PR under the existing controller journal owner/current Run. A private
+accepted-base policy selects one qualified GitHub Actions push workflow, its native
+identity, immutable workflow/control-file bytes and exact required jobs. Verify
+those files as regular Git blobs at both reviewed base and candidate head in the
+validated private quarantine; never execute them while observing authority.
+
+Bind native workflow/run/attempt/head/branch/repository, attempt-specific successful
+jobs and their exact check-run/suite/App identities. Recheck current native PR,
+default tip and latest run attempt after collection. Foreign, incomplete, changed,
+failed/skipped or inaccessible facts refuse; names or a green aggregate cannot
+supply provenance. This first profile supports bounded fixed jobs and unchanged
+qualified verification inputs, not candidate verifier replacement. Return scoped
+observations only: protected approval, fresh publication admission/intent, native
+compare-and-swap transport, delayed PR/destination readback, prior effects and public
+configuration remain separate gates. Bound this first profile to 16 declared
+regular control blobs of 64KiB each, 8 fixed jobs, 100 native run attempts, 128KiB
+per native response and 30s collection within the original deadline; refuse
+unsupported/oversized data rather than widening limits. The policy must come
+from accepted controller context outside candidates; metadata matching does not qualify a workflow's design.
+
+<a id="issue-delivery-protected-review-observations"></a>
+#### Protected-review observations
+
+A private future publication profile may observe one configured recognized human
+operator's native GitHub review for the original PR. Reuse the same immutable
+original push/PR/quarantine/owner/current/deadline binding as CI observation. Verify
+the controller's current native human principal, REST review identity/state/body/
+commit/submission time against the actual GraphQL review/author/PR/repository node,
+including an explicitly null edit time. App/bot reviews, association badges and
+candidate prose never supply a human decision.
+
+For this source profile an approved review carries one exact fenced
+`yolo-protected-review/v1` record binding repository/PR IDs, original scope digest,
+head, reviewed base and accepted publication-policy digest. A missing, edited,
+dismissed, stale or conflicting decision supplies no approval. Select the latest
+native decisive review from that human by submission time; ambiguous ordering
+refuses, comments/pending reviews do not grant approval. Re-read current decisions,
+review node and original native PR/base after collection. Bound history to 100
+reviews, body to 8KiB and observation to 30s within the original deadline.
+
+These are read-only decision observations, not protected-path classification,
+accepted authority, a public confirmation route or permission to publish. Actual
+route selection/owner acceptance and independently authenticated human qualification
+are required before public integration. Preserve L1 shared-account attribution
+limits; an AI-authored personal-account review does not establish human approval.
+
+<a id="issue-delivery-original-changed-path-observations"></a>
+#### Original changed-path observations
+
+Before publication admission, collect the exact original reviewed-base/candidate
+tree difference from the validated private quarantine, under its existing owner,
+current authorization and deadline. Fixed native raw Git inspection performs no
+checkout, external diff, text conversion or submodule traversal. Disable rename
+detection: a move preserves both the old deletion and the new addition. Retain
+old/new object IDs and modes, including executable, symlink and gitlink changes.
+
+Match only copied controller-owned accepted exact-file/subtree rules. The first
+private reader supports at most128 rules and1024 changes, canonical relative
+UTF-8 paths of at most4096 bytes, no control characters or backslashes, the
+existing native-output ceiling, and30 seconds within the original deadline.
+Unrepresentable, malformed, duplicate or excessive data refuses the whole result.
+Matching folds case conservatively; it does not establish all filesystem Unicode
+aliases or discover authority through a symlink's target. Accepted policy must
+cover those semantics before admission. No candidate-provided policy is consulted.
+
+Return original scope/head, policy digest, changes and matched rules only. These
+observations neither prove policy completeness nor classify semantic authority,
+authenticate protected approval, establish current remote state or permit an
+effect. Publication admission separately needs those facts and durable intent.
+
+<a id="issue-delivery-original-publication-reservation"></a>
+#### Original publication reservation
+
+The private publication preparer joins native changed paths, qualified unchanged
+CI inputs and exact run/check provenance, and an exact human decision only when
+accepted protected-path rules match. Copy the policy before callbacks; require an
+independent current authority adapter for that original scope and policy digest.
+Neither a callback supplied by candidate JSON nor an acceptance flag is supported.
+The public adapter must establish policy completeness, semantic protection and
+the recognized human route before this profile can be exposed.
+
+Require the original worker's confirmed termination, known worker/host/checkpoint
+credential cleanup and no other unresolved runs. For this same original Run's
+ready/publication phase, require any model reservation to retain its valid exact
+acknowledged identity, no uncertain mint and verified credential cleanup. Pending
+billing observations remain unchanged: this phase performs no inference, releases
+no model budget and grants no replacement/new spending. Unknown model identity or
+unverified cleanup still refuses. Provider effects continue to block replacement
+and new inference independently; no usage snapshot supplies financial finality.
+Require a fresh native `finished` checkpoint for the exact head against the retained
+trusted cursor. A finished claim proposes publication; it supplies no grant or
+trusted checks. Recheck the original ready PR/head/base, trusted CI and current
+authority. Draft PRs refuse until a separately qualified ready transition exists.
+
+Under the same original OS owner, durably reserve one nonsecret publication
+intent: original scope, PR intent/native IDs, head/default ref, accepted policy
+and evidence digests, creation time and a fresh identity. No write credential or
+effect is available from this preparer; `dispatch_possible` must remain false.
+Refuse a second reservation and preserve existing aggregate effect blockers.
+Failed durability supplies no successful reservation; a fresh owner reads the
+actual saved intent before doing anything else. The whole collection is bounded
+to30 seconds within the original deadline. Observed GitHub objects are separate
+snapshots, not a multi-object atomic transaction; later credential issuance and
+dispatch require fresh admission. CAS transport, crash/effect reconciliation,
+native merged PR and client delivery remain separate from this reservation.
+
+<a id="issue-delivery-native-publication-compare-and-swap-primitive"></a>
+#### Native publication compare-and-swap primitive
+
+Keep default-branch publication separate from create-only run-branch push.
+Consume the exact original publication/PR subject and independently validated
+private artifact with a full SHA-1 head. Use only the bound GitHub repository URL and original native
+default ref; native Git must validate the ref syntax and base-to-head ancestry.
+An exact expected-base lease then permits only that verified fast-forward.
+An advanced base refuses even if the new tip is another ancestor of the head;
+never refresh the expected tip or turn a refusal into a force update.
+
+The private native primitive has no production caller or credential issuer.
+Before calling it, the future qualified isolated launcher must sync the original
+controller dispatch fence and fresh admission. A separate synced `O_EXCL` attempt
+file inside the private job/artifact prevents local replay; it cannot supply
+cross-job ownership or erase controller uncertainty. Inspect the expected old
+remote ref, require exactly one native fast-forward status, then read back the
+exact new ref. Bound the operation to30 seconds within the original deadline.
+Lost responses, changed current authority, wrong native status/ref or cancellation
+retain the attempt fence and supply no successful publication fact. A complete
+receipt attests native Git observations only, never merged-PR/client delivery,
+provider settlement, credential cleanup or another operation's permission.
+
+<a id="issue-delivery-private-isolated-publication-entry"></a>
+#### Private isolated publication entry
+
+Use a distinct `trusted-publication-v1` binding and fixed preparation/execution
+entries for the CAS operation. Preserve the publisher-only restrictions: no
+client commands, checkout, harness/runtime installation, model credential or
+generic credential handoff. Share the publisher repository slot with create-only
+jobs while retaining distinct run/profile/input identities. The old create-only
+entry cannot consume publication input.
+
+Bind protected input to the original parent binding/digest, exact publication/PR
+subject, candidate bundle receipt, derived job ID and matching executable/skill
+publication. Require Linux ARM64 root, private regular input and self-binary hash.
+Reimport/validate the full bundle without checkout under a private publication
+home. Preparation receives no token and cannot reset a prepared job. A separate
+dispatch binds the exact prepared digest and credential reference; only the fixed
+root execution entry receives the scoped token through private stdin. Never
+archive, log or pass it through environment/argv or a candidate helper. Retain
+native attempt/result records; stop the job independently of issuer cleanup.
+
+Bound input to256KiB, preparation/results/dispatch as their strict schemas permit,
+token to16KiB, each native operation to30 seconds within the original deadline,
+and the selected job to at most60 seconds. Preserve all existing Git/engine limits.
+Copy pointer-backed original input before callbacks/native I/O. These private
+adapters provide no public dispatch. A known original
+credentialless reservation may admit only create/preparation as described below;
+before mint/handoff, the trusted controller must persist original intents
+and freshly verify authority/Pause/policy/limits. Generic supervision and
+unreserved controller admission remain closed. Unknown
+native jobs may be fenced/recovered, retaining credential and effect uncertainty.
+Live App issuance/cleanup, crash/global-dispatch reconciliation, phase-aware
+authority after the expected base transition, native merged PR/client delivery
+and public/live qualification remain independent gates.
+
+<a id="issue-delivery-original-credentialless-publication-lifecycle"></a>
+#### Original credentialless publication lifecycle
+
+Reserve one publication job under the existing original journal owner after the
+publication intent and confirmed parent cleanup. Bind the entire immutable input
+digest, derived job identity, parent scope/base/head and artifact; bound its child
+deadline to the original Run and at most60 seconds. Prior writers, changed input/
+owner/current authorization and an existing reservation refuse. Save the original
+reservation before engine access and a create-attempt fact before native create;
+lost create/start/acknowledgement requires actual inventory/stop recovery, not
+another create attempt. Preserve the parent's aggregate effects throughout.
+
+Preparation imports only data with no token. Save its exact native prepared
+receipt under the same owner after current/subject checks, refusing repeated or
+changed acknowledgements. Preparation itself delegates no credential or effect.
+Known stopped preparation without a saved handoff therefore retains no
+capability that was never handed off; an unknown/recovered job retains credential
+and effect uncertainty. No new journal, work queue or authority is created.
+Actual phase-aware controls, ready transition, prior
+provider/source/PR/client effect settlement and public/live execution remain.
+
+<a id="issue-delivery-original-publication-credential-and-handoff"></a>
+#### Original publication credential and handoff
+
+Initialize an explicit never-issued publication credential role only when saving
+a new original publication intent. Older omitted roles are unknown and cannot
+mint. Under that original owner and prepared job, freshly verify accepted current
+authority/policy before issuance and handoff. These callbacks must come from the
+trusted controller; this private adapter supplies no public policy loader/grant.
+
+Sync possible mint before one App request restricted to the exact repository and
+metadata-read/contents-write permissions. Persist the recovery secret outside the
+client checkout, then acknowledge only its scope/job/input/preparation-bound hash
+and expiry in the journal. No token export, renewal or remint after uncertainty.
+Before private stdin, sync the exact prepared digest/reference and the child and
+parent possible-effect fence together. Neither the original immutable admission
+intent nor a native result can reset that fence or authorize another handoff.
+
+Independently stop the job and revoke its known token, retaining unknown mint,
+missing secret, lost dispatch and effect uncertainty. Fresh-owner credential
+recovery uses only cached known tokens, never an App key or issuance. Native CAS
+facts may be saved after the expected ref change without treating them as fresh
+authority; phase-aware Run/Pause, native merged-PR/client-delivery readback and
+prior GitHub/provider-effect settlement remain separate gates. A token cleanup
+or process stop cannot establish publication or clear aggregate effects.
+
+Existing local status includes this nonsecret credential role in aggregate writer
+cleanup. Local recover includes its cached-only cleanup after native fencing;
+unknown roles or missing secrets keep the aggregate unverified. This adds no
+signing-key read, new Run, mint or work-dispatch path. Known stopped fixed jobs
+may acknowledge a token already proven unusable after a contrary restart, while
+retaining the separate possible-publication effect.
+
+<a id="issue-delivery-original-draft-to-ready-transition"></a>
+#### Original draft-to-ready transition
+
+The trusted owner may mark only its original App-bot draft PR ready after fresh
+accepted metadata-operation authority, exact native repository/PR/body/head/base,
+finished-head checkpoint and prior execution/credential cleanup. The harness
+keeps read-only GitHub access. Initialize this separate credential role only in
+a new original broker reservation; older omission is unknown, never a reset.
+Save the original transition intent, possible mint and exact private token
+acknowledgement before one reduced repository/PR-write mutation. Persist possible
+dispatch before sending. Unknown responses use native readback, never replay.
+
+GitHub's `markPullRequestReadyForReview` takes a PR ID without an expected-head
+condition. This is a PR metadata operation, not a head CAS, approval or merge.
+Pre/post checks do not establish atomicity. A racing changed subject refuses a
+positive receipt and retains uncertainty; later publication independently checks
+current authority, protected approval, trusted CI and exact source/base CAS.
+Ready may trigger the target's accepted CI workflow, so its trusted operation
+policy must cover those effects. No candidate policy or prose supplies that grant.
+
+Native ready-state readback records only the original bounded object's facts,
+including after the execution grant ends; it supplies no renewed authority or
+mutation. Signing-key-free recovery revokes only cached known tokens and retains
+unknown mint/missing cache and independent GitHub/provider effects. Existing local
+status/recover includes this role. Public work/policy loading and live GitHub
+qualification remain separate gates.
+
+<a id="issue-delivery-bounded-public-broker-work-invocation-candidate"></a>
+#### Bounded public broker work invocation candidate
+
+A matching explicitly capable candidate may expose `runner work` under the checked
+private broker profile. Before requesting the native Run, finalize its fresh
+Run ID in both worker and checkpoint bindings and rebind the frozen policy to
+that exact launch. Present the nonsecret selected policy/digest, issue/bot and
+reviewed base before the existing human Run proposal; no second approval syntax.
+
+Use the controller reader to verify the exact current private repository/base/
+adoption, configured native human, selected open issue (not a PR), App and bot
+numeric/node/login identities. Do not interpret issue prose/labels as grants or
+follow transfers/redirects. Bind observations to the same config/plan, use bounded
+fresh snapshots and sticky refusal; local Pause/context/current private inputs
+remain checked. Native App/bot visibility must be qualified for the actual
+installation; unavailable metadata blocks rather than opening a fallback.
+
+After the exact Run and fresh credential-boundary checks, wire only qualified
+host Git, fixed native readers/current checks and the trusted writer. Reuse the
+original coordinator for final combined client readiness, read-only worker App
+access, capped model/Pi and typed checkpoint/change servicing, process/credential
+cleanup and saved facts. No client-supplied host command, endpoint, key or writer.
+Known setup runs before inference. Existing replacement/unknown-effect blockers
+and original budget/deadline remain; no automatic model/worker retry.
+
+This candidate invocation ends with process/credential/checkpoint/PR facts. A
+finished harness does not establish merge/delivery; report pending publication
+and preserve its gates/effects. The optional same-process ready stage below is
+a separate original-scope operation; trusted merge/delivery integration, durable
+original-grant continuation, actual prior GitHub/provider effects, coherent
+publication and live107/115 remain independently required. Do not emit/activate
+an unsupported publication capability or change target pins from this source.
+
+<a id="issue-delivery-fresh-admission-for-the-known-publication-job"></a>
+#### Fresh admission for the known publication job
+
+Before publication credential issuance and before the one possible handoff, the
+controller must re-observe the original finished checkpoint/head, exact non-draft
+PR/base, immutable verification inputs and native trusted CI producer/run/attempt/
+job/check facts, changed paths and any required native protected decision. Bind
+the unchanged accepted policy and current native Run to the same saved original
+publication intent, candidate and prepared job; use no candidate assertion.
+
+This is read-only revalidation, not a second intent or approval. The one exact
+live original publication job may be present during this phase; every other
+unresolved writer remains blocked. Source/owner/cursor/current/deadline changes,
+foreign/replayed/dispatched jobs and missing/stale/failed evidence refuse. Preserve
+the original intent/evidence snapshot, nonce, budget/deadline and all credential/
+effect/replacement gates. Current observations may refresh evidence but cannot
+rewrite the saved intent or produce authority. No key/mint/handoff or public
+publication loop is provided by this observation component alone.
+
+<a id="issue-delivery-same-process-original-publication-candidate"></a>
+#### Same-process original publication candidate
+
+After confirmed original ready-state and role cleanup, the same live controller
+may wait for admissible original publication evidence within the unchanged Run
+deadline. Repeat only read-only admission observations while no publication
+intent exists; a saved or uncertain intent ends waiting and cannot be replayed.
+Current native authority, local Pause, accepted policy, owner, source and cleanup
+gates remain checked. No inference, new grant or deadline is supplied by waiting.
+
+Once admitted, reserve and create exactly one existing fixed publication job,
+prepare the exact retained original bundle and verified executable, and invoke
+the existing issuer with full fresh observations before mint and handoff. Preserve
+all inner native guards and cleanup. Failure/uncertainty stops and reconciles the
+known job without another create, credential issuance or source push. Read back
+native exact source-merge facts separately, including after a possible handoff
+when current write authority ends; those observations supply no write grant.
+
+Report process/credential cleanup, source CAS and native merge separately from
+client delivery and all prior GitHub/provider effects. Unknown/pending evidence,
+expired or paused work, missing proposal and lost acknowledgements remain gaps.
+No global-effect clearance, replacement, release/adoption/activation or public
+original-grant restoration is supplied. Native combined/live qualification and
+the coherent released capability remain independently required.
+
+<a id="issue-delivery-same-process-original-draft-readiness-candidate"></a>
+#### Same-process original draft readiness candidate
+
+After the original broker process finishes successfully and its worker/credential
+cleanup is confirmed, the same controller may attempt one original draft-to-ready
+transition within the unchanged Run deadline. Reopen only its named retained Git
+artifact under the original owner/current scope and positive branch receipt.
+Require the saved original PR, exact native finished checkpoint/head and every
+existing prior-role cleanup/other-writer/policy/subject gate. Use the same native
+Run and bound accepted policy; no new challenge, grant or deadline.
+
+Compose the existing original ready admission and fixed host mutation once.
+Missing/unfinished/no-PR, Pause/current loss, changed scope and uncertain intents
+stay pending; do not reissue credentials or replay a possible operation. Report
+native ready facts and that role's cleanup separately from process completion,
+merge, delivery and global/provider effects. This phase authorizes no merge,
+new inference, replacement or restored grant. It supplies no released capability
+or target activation. Native public-command/live qualification remains required.
+
+<a id="issue-delivery-app-identity-for-private-registrations"></a>
+#### App identity for private registrations
+
+Before key access, verify the fixed native bot identity and selected issue/current
+human/repository/base/adoption. Public App-slug metadata is not a prerequisite:
+a private or otherwise unreadable App may return404 to the human reader.
+After loading the host signing key, use only fixed signed App and selected-
+installation metadata reads. Before worker create or token/model issuance,
+require exact configured App/client/owner/installation/account identity plus
+native App slug/node and its selected bot login; current controls apply around
+those reads. Unavailable/missing/mismatched metadata refuses, never a public
+visibility change or personal-credential write fallback. Later credential leases
+retain their independent native identity/scope checks before every mint.
+
+<a id="issue-delivery-original-native-run-custody-candidate"></a>
+#### Original native Run custody candidate
+
+Before worker creation, a checked broker invocation may retain the exact fresh
+native Run witness in the same original journal reservation: control binding,
+challenge/issued time, selected native comment/sequence/authorization digest,
+expiry, launch digest and publication-policy digest. Freeze copies and require
+agreement with the original worker/issue/model/client invocation and deadline.
+The witness is private control metadata, never a credential or a replacement
+for native authorization. Capturing it changes no launch identity or scope.
+Legacy absence remains readable/unknown and cannot be reconstructed by guessing.
+
+This source slice retains and validates original custody only. It does not
+restore a grant, start/restart a process, replay a write, extend any expiry or
+clear local Pause, terminal refusal, credentials or external effects. Future
+continuation must reread the same native Run under current controls and durably
+retain terminal refusals before any dependent operation. No public continuation
+command or released capability is supplied by custody alone.
+
+<a id="issue-delivery-retain-original-git-input-for-later-phases"></a>
+#### Retain original Git input for later phases
+
+The trusted import retains the exact bounded source bundle alongside its private
+validated receipt before acknowledging durability. A new push intent records only
+the direct private artifact name, bound to its existing candidate receipt. Legacy
+intents without that reference remain readable but cannot acquire it by scanning
+or guessing paths after restart.
+
+Later original ready/publication stages may reopen only that named artifact under
+the original journal owner/current scope and positive native branch receipt.
+Require the same owned unaliased directory/receipt, private regular bundle,
+original SHA-256 and resource bounds, with current owner checks before/after the
+read. Return typed candidate plus exact original bytes; change no intent/journal,
+credential, grant, deadline or external effect. Missing/corrupt/foreign/unsafe
+inputs refuse instead of fetching/rebuilding history or replaying a push. Later
+native Git/policy/import/CI/protected checks remain independent and required.
+
+<a id="issue-delivery-checked-broker-work-configuration-candidate"></a>
+#### Checked broker work configuration candidate
+
+A separately identified candidate profile may prepare the exact broker work plan
+from private controller configuration: fixed issue/native bot identity, existing
+Pi model/budget/client lock inputs and a bounded private publication-policy file.
+Require matching adopted capability before accepting the plan. Prior published
+bootstrap/preparation profiles remain compatible; an unavailable work capability
+refuses without key, model, engine or execution access.
+
+Bind the policy file's bytes, repository/App/installation, original reviewed base
+and adoption digest. Read only an owned unaliased regular private file outside the
+target; reject links, unsafe modes, unknown/null/oversized data and incomplete
+policy. The protected rules must at least cover the adoption record, mapped
+Charter/authority and every local authority source. Unsupported external sources
+stay unverified rather than disappearing from coverage. This lower bound is not
+proof that all authority controls or verification dependencies were mapped.
+
+Offline check prepares the policy-bound immutable plan and reports no work
+readiness or native authorization. Show the nonsecret typed policy and bound
+digest for review; do not report configured issue/bot IDs as native observations.
+It does not start a worker or open signing/
+model keys. Local status/stop/recover need not reopen the policy file to fence
+existing work. Actual native issue/bot/current controls, policy presentation and
+recognized human acceptance, public work/merge/effect recovery and coherent
+publication retain their separate implementation/qualification gates.
+
+<a id="issue-delivery-fresh-local-witness-for-repeated-broker-checks"></a>
+#### Fresh local witness for repeated broker checks
+
+Full target preflight precedes the original Run. The same live controller may
+retain its deterministic result only with an immutable bounded witness of every
+local input on which that result depends. Every later use freshly verifies exact
+configuration/policy, Git HEAD/clean state and safe configuration, complete
+tracked input types/bytes/aliases, required reserved and bundle inventories, and
+external executable identity. Content-preserving timestamps cannot substitute
+for reading/hashing bytes. Missing, changed, aliased, unreadable or unsupported
+inputs refuse; the witness cannot be reconstructed into restored Run authority.
+
+This avoids repeating semantic parsing of identical local inputs. It does not
+cache native authority: preserve existing fresh native human/repository/adoption/
+control/issue/bot checks, local Pause and all issuer/handoff guards. Operation,
+Run/job deadlines and independent credential/effect/replacement gates remain.
+Initial inability to establish the complete local witness retains the existing
+full-preflight path; it never permits partial validation. Once selected, a witness
+mismatch refuses. The first fast path may be limited to a bounded complete clean
+physical checkout without ignored local inputs, excluding Git administration;
+it must not read unrelated ignored secrets/dependency trees.
+
+Changed context requires a later separately qualified invocation, never renewal
+of the original witness/grant. Complete-input refusal and measured/native
+qualification are required before using this optimization in a public profile.
+
+<a id="issue-delivery-bind-controller-publication-policy-to-the-original-run"></a>
+#### Bind controller publication policy to the original Run
+
+Before requesting a broker Run, freeze the controller-selected publication policy
+(protected paths, complete trusted-verification inputs/jobs/producer and native
+human reviewer) and bind its digest into the immutable invocation/launch identity.
+Only broker work may carry this binding. Retain prior unbound identities for
+historical/internal fixtures; they cannot use the new policy adapter.
+
+The same original native Run authorizer may supply the policy gate only for that
+frozen plan/policy and exact original journal scope, authorization and deadline.
+Refresh native controls without selecting another Run, then verify the configured
+human's numeric/node/login identity against native facts. Check local/current
+controls around this gate at the owning caller. Changed policy, scope, authorizer,
+expiry, Pause or native identity refuses; no key/mint/API mutation or replacement.
+
+This binds accepted controller inputs; it cannot establish that a chosen policy
+covers every target authority or verification dependency. The target's recognized
+human/accepted grant and live pilot must qualify that meaning/completeness before
+public activation. Source fixtures cannot manufacture such acceptance. Present
+the exact policy and governing-context mapping before asking for its bound Run;
+an opaque launch digest alone is not an adequate human review surface. Public
+configuration, policy presentation/installation, combined runtime and live107/115
+remain separate; no new control comment schema or approval route is introduced.
+
+<a id="issue-delivery-original-run-branch-publisher-cleanup-in-later-phases"></a>
+#### Original run-branch publisher cleanup in later phases
+
+Acknowledge the original fixed publisher child's process/token cleanup only from
+confirmed native stop and the exact parent dispatch credential being known
+unusable. Preserve its immutable reservation/input/preparation/handoff, native
+push outcome and GitHub effects. Local keyless recovery may sync these same
+saved known facts after native worker fencing; no signer/mint/unknown-role reset.
+Status includes pending or orphan first-publisher credentials.
+
+For this same original Run's later ready/publication phases, an exact stopped,
+credential-clean original run-branch publisher with its matching positive native
+branch receipt is not a new overlapping writer. Recheck original parent/scope,
+fixed child artifact binding, intent/dispatch/reference and receipt. All unrelated,
+live, unknown or mismatched jobs still refuse. This phase distinction does not
+clear GitHub/model/provider effects, authorize replacement or release a budget;
+aggregate replacement and actual prior-effect reconciliation remain independent.
+
+<a id="issue-delivery-native-publication-result-after-ref-advancement"></a>
+#### Native publication result after ref advancement
+
+Read the original saved publication handoff's native repository/default ref and
+App-bot PR after dispatch, including after Run expiry/Pause. This identity-bound
+readback records facts without current execution authority, token/key issuance or
+new mutations. Require exact original repository/node, PR/node/body/head/ref/base
+and matching default ref; a test merge SHA on an open PR is not a merged result.
+Ref advance with an open/unmerged PR remains pending. For a final observation,
+require closed/merged native state, original base, merge commit equal the submitted
+head and native merge timestamp, with repeated stable reads of PR/ref/repository.
+These snapshots do not provide atomicity or grant permission for another action.
+
+Persist the bounded original source-merge observation once under the same private
+journal owner. Uncertain native CAS receipt may coexist with a subsequently
+observed merge; the fact alone does not attribute the writer or approve timing.
+Keep process, credential, GitHub/provider effects, replacement and client-delivery
+gates independent. A lost response or pending observation never permits replay.
+
+Public keyless status must expose saved publication/CAS/merge facts with unknown
+values explicit. After fencing all known workers/jobs, explicit recovery may
+refresh only original saved possible publication handoffs through the existing
+identity-only observer, even after expected base advance/Pause/expiry. Report
+observed/pending/unavailable separately from checkpoint/current-context refresh,
+termination and credential cleanup. No-source recovery opens no human reader.
+Unavailable context/reader/native facts stays a readback gap; no new Run, native
+CAS receipt, current permission, effect settlement or replay is inferred.
+
+<a id="issue-delivery-first-native-trusted-push"></a>
+#### First native trusted push
+
+Consume only the validated private artifact for that exact prepared intent.
+Use the bound repository's fixed GitHub HTTPS URL, exact head/derived ref and an
+explicit absent-ref lease; never expose remote/ref/credential overrides. Under
+the original journal owner, verify the acknowledged host token reference/cache
+and artifact, current authority/readiness and durable possible-dispatch/global
+fence before native Git. Strip inherited Git/debug/proxy/helper settings, disable
+hooks/submodules/signing/redirects, and bound native runtime/output/cancellation.
+The token goes only to the trusted Git process through private runtime
+configuration, never arguments, URL, candidate-worker input or repository configuration.
+
+One credential lifecycle permits one logical push command. Use fresh HTTP/1.1
+connections: local qualification reproduced native upload retry after a reused
+connection closed without a reply. The absent-ref CAS remains the native effect
+barrier; no transport behavior may become a fresh operation grant.
+Native exit0/up-to-date alone
+is not a creation receipt: require the documented new-ref status for the exact
+head/ref and exact native remote-ref readback after client exit. Record that
+scoped result under the existing owner without resetting/replaying the intent.
+Local result recording can preserve already observed facts after stop; it grants
+no further operation. Lost responses, existing/foreign refs and failed durability
+remain unresolved, never adopted/retried automatically. Known-token cleanup,
+client exit, worker termination and global GitHub/provider effects remain
+independent; even a recorded created branch leaves those broader gates intact.
+Off-owner stage integration and typed PR/checkpoint/public Pi operations remain
+required before enabling public work. A normal client wait/cancel is not recovery
+of descendants after controller death: qualify a recoverable trusted execution
+boundary before clearing that uncertainty or enabling replacement.
+
+<a id="issue-delivery-trusted-publisher-job-lifecycle"></a>
+#### Trusted publisher job lifecycle
+
+Use a separate engine-supervised container for trusted publication, outside the
+candidate worker, reusing the pinned community base and existing isolation,
+resource, independent hard-lifetime and native stop/inventory primitives. Under
+the same journal owner, reserve its exact original parent scope/push identity
+before possible create. Derive a distinct job identity and fixed repository
+publisher slot; native inventory must inspect both slots, including unlabeled
+occupants. A child job is execution of the existing intent, never a new work
+grant, deadline extension, competing state writer or candidate environment.
+
+The first lifecycle profile is explicitly no-handoff: no credentials, client
+commands/checkout, Pi/model or generic worker access path. That positive lifetime
+fact survives engine restart; orphan/missing/foreign state remains unknown and
+blocks replacement. Recovery may stop independently identified jobs, preserving
+the parent and all independent effects; lost create/acknowledgement or failed
+durability cannot become a second job. A later scoped fixed-helper handoff and
+actual publisher/Git qualification remain required before public publication.
+
+Prepare the separate job with only the exact verified executable, original
+scope/intent and full bounded bundle. Reuse the data-only native staging core;
+the host wrapper retains its journal/current checks. A fixed protected helper
+entry imports without checkout/client code or network and emits a scoped private
+preparation receipt. That receipt is readiness data, never authority or a token
+handoff. Bind the executable/publication/image/job and bundle identities before
+accepting it, and keep the original no-handoff invocation stable as preparation
+data is added. Actual credentialed execution remains a separate gated step.
+
+The fixed trusted first-push entry may receive one acknowledged host installation
+token through private stdin, never an App signing key, worker credential file,
+argument or generic command. Bind its nonsecret dispatch input to the exact
+prepared artifact/job and token digest/expiry. The sole owner durably marks the
+parent intent possible and the child handoff/effects possible together before
+sending any token. One attempted dispatch cannot replay, including after a lost
+response or failed acknowledgement. The helper verifies the original protected
+inputs, executable and private artifact; only the fixed GitHub repository URL,
+exact absent-ref push and exact native readback are allowed. It persists a scoped
+native result and emits no secret or free-form execution log.
+
+The owner records an observed result separately from native container termination
+and token cleanup. Unknown effects remain blocked; process exit, expiry, cleanup
+or a later run cannot manufacture a result or rearm the operation. Existing
+no-handoff records and invocation identities remain compatible. Generic worker,
+client/Pi/access routes remain closed; actual Linux/container qualification and
+typed PR/checkpoint/delivery/public integration remain required.
+
+
+Assemble these primitives through the controller's existing serialized stage/
+acknowledgement boundary. Freeze the original run/scope/deadline and native inputs;
+background Git, preparation and credential/helper I/O never read or mutate the
+journal directly. Marshal all journal/current-authority callbacks to the same
+lifetime owner, including before-mint, issued-cache, possible-handoff and native
+result acknowledgement. The bounded create primitive retains its owner guards
+around native create/inventory; it cannot introduce a second state writer.
+Cancellation or lost stage acknowledgement must release waits and independently
+stop the known job/revoke its known token. The owner may retain positively
+observed stop/cleanup facts without granting another write; every independent
+GitHub/provider effect remains pending. This internal assembly supplies no public
+worker route or new operation/credential permission.
+
+
+<a id="issue-delivery-trusted-checkpoint-intent-ownership"></a>
+#### Trusted checkpoint intent ownership
+
+Reserve known empty trusted checkpoint publication state with each new original
+broker run before create. Bind its full original scope and existing checkpoint
+source. Legacy omission remains readable but unknown and cannot be retrofitted.
+Reuse the checkpoint codec, sequence/predecessor and native history/readback
+protocol; keep its intent and observation under the controller's existing
+lifetime journal owner. A worker-side checkpoint file or bot-authored prose
+cannot initialize this trusted state or grant a write.
+
+Marshal adapter state/current callbacks through the serialized owner. Before a
+native append, sync the exact bounded record/body and parent possible-effect
+flag together, recheck original active scope/current authority, and keep the
+original deadline. Permit only the next known sequence with a fixed trusted
+provenance footer. Stale adapters, new payloads over a pending intent, untracked
+remote adoption, observation rollback and lost acknowledgements refuse. Native
+readback may acknowledge the exact pending record after stop/expiry without
+replaying a write or clearing independent effects. A borrowed adapter cannot
+close the original journal lock. This state adapter supplies no App credential,
+worker endpoint or public work route; those remain separately gated.
+
+For the selected trusted-writer route, each original checkpoint body/sequence
+reserves one host-only App mint attempt before token issuance. Request only
+metadata-read/issues-write for the single bound repository; verify native App,
+installation, repository, permissions and expiry. Signing material and bearer
+secrets stay outside the candidate. Persist a known token in the private controller
+store before acknowledging its nonsecret reference. Recheck current authority and
+exact intent immediately before the fixed native issue-comment append. Mint or
+append uncertainty never permits a second attempt; native history alone can
+acknowledge a checkpoint. Token cleanup does not settle GitHub/provider effects.
+Keep at most 64 issuance records per run, without compaction; refuse further
+issuance at capacity. Original reservations initialize known empty history;
+missing older history remains unknown and fences replacement. Fresh-owner cleanup
+uses only exact acknowledged private tokens and native revocation/401, including
+after stop/deadline; an unknown mint remains unresolved. This is an internal source
+boundary, not public dispatch or live App qualification. GitHub documents the
+[issue-comment write permission](https://docs.github.com/en/rest/issues/comments#create-an-issue-comment)
+and [installation-token repository/permission restriction](https://docs.github.com/en/rest/apps/apps#create-an-installation-access-token-for-an-app).
+
+<a id="issue-delivery-environment-readiness"></a>
+### Environment readiness
+
+Each layer exposes a non-mutating **check** and an explicit, bounded **ensure/repair** path. Checks report facts without installing, executing a client setup task or making model requests. Separately authorized access probes may obtain/revoke a scoped credential or invoke a model; label their effects and costs rather than hiding them inside a read-only check.
+
+| Handoff | Required result before the next step |
+| --- | --- |
+| Base -> YOLO setup | Supported OS/architecture, bootstrap facilities, effective isolation/mount/network/resource policy and verified image/installer identity. |
+| YOLO -> client setup | Required pinned tools/harness/skill launch, workspace/Git access and configured runtime inputs pass checks. Model availability is recorded separately; actual inference requires an enabled, budgeted route. |
+| Client -> work | Client-owned setup/repair uses its existing instructions, scripts, runtime and application lockfiles; declared health checks pass. The qualified harness may interpret unexpected setup failures; unavailable credentials/data/services are explicit gaps. |
+| Final readiness | Recheck both YOLO and client constraints on the same resolved environment after setup or material changes. Passing client checks cannot waive a broken YOLO baseline. |
+
+Use mise for the first profile: keep a versioned YOLO definition/lock independent of client-owned extensions and application locks. Use native mise composition, resolved against the pinned release, rather than a custom merge format. Inspect actual executable paths, versions and behavior against release-owned constraints; manifest presence or `mise install` success is insufficient. A client cannot replace the YOLO check by shadowing a task/config name. This validates environment conformity; candidate-executed tool output is not trusted authority-gate evidence.
+
+Compatible client overrides are allowed. If the app and harness need different versions, launch YOLO tools through their own pinned runtime/configuration and let the app select its own. An incompatible requirement returns a finding; do not silently rewrite client locks, lower constraints or install latest. OS packages retain normal OS paths. Client-native dependency managers retain their locks.
+
+Known mechanical repairs are programmatic: restore a pinned managed tool, activation or disposable dependency environment, then recheck. Preserve source/data, bound attempts and report failed upstream installs. Unexpected build/ABI issues go to the worker harness within its grant; missing credentials or incompatible constraints wait for resolution. No layer invents secrets or weakens protected policy to pass.
+
+<a id="issue-delivery-readiness-record"></a>
+#### Readiness record
+
+Encoding: `yolo-readiness/v1`. A release's validator emits the following required fields; names/enums below are closed for v1. `checks` may be empty only when no stage could run. Each check has a stable nonempty `id`, `status` (`pass`, `fail`, `blocked`, `unverified`), and nonempty `evidence` explaining observed/expected facts. No secret values, private local paths or raw logs belong in a shared receipt.
+
+```json
+{
+  "schema": "yolo-readiness/v1",
+  "stage": "combined",
+  "status": "blocked",
+  "inputs": {
+    "image": "example.invalid/dev-base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "platform": "linux/arm64",
+    "yolo_release": "fixture-only",
+    "baseline_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "client_commit": "cccccccccccccccccccccccccccccccccccccccc",
+    "client_lock_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "checks": [
+    {"id": "client.required-input", "status": "blocked", "evidence": "Declared test-service access is unavailable; no installation attempted."}
+  ]
+}
+```
+
+`stage` is `base`, `yolo`, `client` or `combined`. All six `inputs` fields are required and describe the exact tested inputs; unavailable/not-yet-applicable values are `null`, never guessed. Base pass requires image/platform; YOLO pass additionally requires release/baseline lock; client/combined pass requires all six. Non-null digests are lowercase SHA-256, commits full lowercase Git object IDs, and `image` includes an immutable digest. Client lock digest covers an explicitly identified inventory (including an explicitly empty inventory for a client without locks). The YOLO release resolves to a verified immutable manifest identifying installer, tool, harness and skill inputs.
+
+Aggregate status is `fail` if any required check fails, else `blocked` if any is blocked, else `unverified` if checks/required inputs are incomplete, else `pass`. Only a complete combined pass is work readiness, and it is invalidated by changed effective inputs. Model service availability/authorized budget is a separate launch precondition: an installed environment may pass while inference is unavailable. This record is not target qualification or a substitute for trusted boundary tests.
+
+For controller launch/write decisions, obtain the receipt from the verified
+validator in the selected isolated worker, with bounded output and an observed
+successful process result. Protect its aggregate result channel from candidate
+processes, including background processes left by client setup. Client checks
+still run without root privileges. Bind the result to the exact worker/run and
+effective launch inputs; recheck a stale or foreign observation. Candidate JSON,
+session logs and candidate-writable receipt files cannot establish this gate.
+
+<a id="issue-delivery-workspace"></a>
+#### Workspace
+
+| Path inside worker | Use |
+| --- | --- |
+| `/opt/yolo/` | Managed pinned YOLO harness/skill/tooling, separate from client-selected toolchains. |
+| `/workspace/repos/<owner>/<repo>/` | Parent clone. |
+| `/workspace/worktrees/<owner>/<repo>/<task>/` | Branch-specific source and native dependencies such as `.venv`/`node_modules`. |
+| `/workspace/tools/`, `/workspace/cache/` | Versioned writable toolchains and disposable caches, partitioned by repo/version as needed. |
+| `/workspace/sessions/<runner_id>/<run_id>/` | Private native harness session/diagnostics and partial-run context, retained with the stopped workspace; never authority or an effects-clearing receipt. |
+| `/run/yolo/` | Ephemeral runtime inputs/scoped credentials; not signing keys. |
+
+Validate repository/task identifiers and containment; reject traversal, symlink escapes and mounts outside the permitted workspace. Existing host projects are not mounted indiscriminately. Do not persist credentials in source, Git URLs/configuration, images, caches or shared receipts. Workspaces/caches are reconstructible; preserve/push useful work before disposal where possible and report unsynchronized work truthfully.
+
+<a id="issue-delivery-ongoing-environment-maintenance"></a>
+### Ongoing environment maintenance
+
+The runner owns continued conformity and updates of its managed YOLO skill, harness and tooling after installation. An accepted target maintenance policy identifies the release channel or explicit pin, cadence, eligible automatic changes and disable/rollback behavior. Checking for updates is separate from applying them; per-run readiness remains required. The proposed daily default is recorded in the [brainstorm](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/brainstorm/local-l2-runner.md#ongoing-environment-maintenance), pending implementation qualification.
+
+Use verified coherent release inputs and the existing upgrade procedure under current accepted authority. The programmatic controller may schedule qualified harness review for semantic skill/adoption migrations; it cannot infer new authority from a version number or replace an adopted pin by copying files. Ordinary migrations may be delegated by the accepted policy; protected permission, consent, billing and activation changes retain their owner gates. Preserve client-owned source, locks, customizations and governing history.
+
+Serialize maintenance with work admission. Apply eligible changes between runs after reconciling prior execution/effects, respect Pause, preserve the previous verified environment and recheck both readiness layers before fresh continuation. Record durable nonsecret versions, result, next action and interrupted effects. Do not reset unresolved run state or claim rollback of an uncertain migration. Controller/host-runtime updates must preserve private state and ownership through restart within the supported installer policy. This source contract supplies no current update schedule or target upgrade.
+
+<a id="issue-delivery-harness-lifecycle"></a>
+### Harness lifecycle
+
+The direct interface is process supervision, independent of any harness-specific reasoning protocol:
+
+| Operation | Contract |
+| --- | --- |
+| `start` | Bind a new `run_id` to the configured `runner_id`, stable repository/installation IDs, selected issue (required for `work`), purpose (`prepare` or `work`), immutable worker/installer/harness/skill/client inputs, model profile, active grant/control references and binding limits. A `prepare` invocation may run client setup after YOLO readiness passes; a `work` invocation requires the final combined pass. Check access/availability/budget for either, reconcile previous effects and prove no existing writer before spawning. Reject reuse with different launch inputs. |
+| `observe` | Return operational state `starting`, `running`, `stopping`, `terminated` or `unknown`, with run identity, known process/resource facts and exit code when observed. Diagnostics may be retained privately for troubleshooting. No semantic progress is inferred from logs, silence, cost or exit code. |
+| `stop` | Idempotently request termination of the identified worker and descendants, enforce a bounded grace period then force termination when necessary. Return `stopping` until actual termination is confirmed. A timeout/lost connection returns uncertainty, never permission to replace. |
+
+Before spawn, failure returns a structured operational reason: `readiness`, `access`, `model_unavailable`, `budget`, `paused`, `writer_conflict` or `unknown`, with actionable nonsecret evidence. After spawn, termination records whether it was a normal exit, requested stop, resource/time limit or observed failure; absent exit information remains unknown. A successful exit does not mean the issue is fulfilled or delivery passed.
+
+Preparation ends with a readiness receipt, preserved work and confirmed termination. It need not invent a work issue: before one is selected, setup status is operational state; issue checkpoints apply when there is a selected issue. Recheck combined readiness before starting the work invocation, with a new `run_id` linked to the preparation receipt. Thus the harness can repair an unready client environment without bypassing the gate for development work. If current GitHub authority/control cannot be reconciled, do not dispatch or begin new privileged actions; an authorized local stop remains available.
+
+Start with one controller per repository and one active writer. Local bookkeeping may retain resource handles, credential references, conservative spend reservations and last observed sequence; it is not a second work queue or authority store. After local-state loss, enumerate/fence the installation's actual workers and reconstruct limits from trusted receipts/provider facts. If termination, ownership, remaining budget or prior external effects cannot be established, block replacement until reconciled; do not reset limits or assume the old writer died.
+
+For the first local supervisor, hold an exclusive OS file lock in a private controller directory outside the checkout for the entire invocation/recovery. Bind its durable journal to the actual engine identity, named context, installation and stable repository IDs. Write and sync launch intent before create, possible credential issuance before mint, and possible external effects before candidate execution. Retain run identities and original deadlines; never replay a run or restart its allowance. Journal loss is not a clean installation: enumerate the repository's actual engine objects and inspect the fixed repository slot, including stopped workers and other runner IDs. Recover only independently validated launch labels; foreign, missing or contradictory identity blocks replacement. Preserve stopped filesystems.
+
+Recovery may stop identified workers without GitHub availability. It cannot reconstruct a lost token from logs or certify its revocation, and process termination does not reconcile GitHub effects. Keep uncertain creation, credential cleanup and external effects as distinct, durable replacement blockers. An empty inventory alone cannot disprove an in-flight create. Only actual identified termination resolves create uncertainty; only acknowledged cleanup of all known credentials with no uncertain issuance resolves credential uncertainty. A later trusted GitHub/provider reconciliation must resolve any remaining effects before dispatch. Local journal edits or a successful exit supply no such authority. The internal supervisor also supports generic bounded preparation; its candidate effects remain pending. Public launch is restricted to the fixed read-only bootstrap and its authenticated Run/Pause route, with actual GitHub/App use still requiring the separate live pilot.
+
+<a id="issue-delivery-write-credential-exposure"></a>
+#### Write credential exposure
+
+The native worker-write exposure/promotion source below is retained for old
+records and internal regression coverage. The selected trusted-writer profile
+must use its own explicit intent/exposure model; it cannot reuse “no worker
+write token” as proof that no delegated writer operation was possible. No public
+work route selects the old native promotion merely because these tests pass.
+
+A new Pi work invocation may retain a strict launch/invocation-bound exposure
+record, initially proving no possible write-credential handoff. Before any
+write-capable credential is sent through the private worker channel, sync a
+monotonic possible-handoff fact under the existing journal owner, tied to an
+acknowledged scoped token reference. This applies to promotion and renewal;
+absence/failure of the durability hook blocks delivery. The earlier possible-
+effect fence before mint remains, because client setup may have left a process
+able to consume the new credential. Lost channel acknowledgements stay possible
+exposure; no successful-exit, expiry or counter inference is allowed.
+
+Only the typed Pi work profile's closed set of credential/delegation inputs is
+eligible: no ambient/client-supplied GitHub mutation credential or other delegated
+write capability. Generic/unqualified execution cannot acquire this proof; adding
+such a capability requires a changed profile and qualification. Only after actual
+termination may the trusted controller resolve candidate GitHub effects proven
+impossible by a valid record with no possible write handoff. Preserve every independent credential/provider/creation blocker and
+original grant/deadline; this does not settle billing, reconcile actual writes or
+supply Run authority. Legacy/orphan records cannot acquire the proof after the
+fact. Missing, malformed or foreign launch/invocation state cannot supply the proof.
+The handoff fact covers the original run's entire lifetime: native restart never
+resets it or certifies a clean incarnation. Preserve all independently required
+creation/termination/credential invalidation and recovery blockers. A possible write handoff remains pending even
+when every known credential is revoked and all visible PR/check states succeed.
+
+<a id="issue-delivery-controller-credential-recovery-store"></a>
+#### Controller credential recovery store
+
+Retain acknowledged short-lived GitHub installation tokens in a separate private
+controller credential store before any worker handoff. The existing lifetime
+journal lock serializes access. Bind each record to the full engine/runner/App/
+installation/repository scope, immutable launch and original invocation; the
+nonsecret journal retains only token digests and acknowledged expiries. Sync the
+private token file before syncing its journal reference. Preserve every issued
+generation until cleanup is durably acknowledged; a missing, corrupt, aliased,
+foreign or mismatched file cannot imply clean credentials.
+
+Use owner-only local files/directories outside the checkout, worker mounts and
+tool caches. These files contain bearer secrets in plaintext under the host's
+filesystem protection, not application-level encryption. No signing key, human
+session, model management key or arbitrary secret belongs in this store. Local
+same-user host compromise is outside this boundary; optional external vault
+integration remains separate. Bound file size and generation count, reject
+symlinks/hardlinks/nonregular files, and never print stored secrets or include
+them in shared receipts. Retire the private file only after a durable cleanup
+record; interruption may leave an already-invalid token for later removal.
+
+After independently confirming termination, explicit recovery may use only the
+exact cached tokens to call GitHub's native token-revocation endpoint. A native
+204 acknowledges revocation; native401 on a fixed authenticated installation
+read establishes unusability after a lost revocation acknowledgement. Network
+errors,403,404 or a local deadline do not. Unknown issuance remains blocked even
+when every cached token is unusable; no list/search/mint or credential fallback
+is allowed. Preserve independent GitHub/model effects, original grants/deadlines,
+legacy expiry recovery and stop/status without credential access.
+
+Pi/OpenRouter is the first profile. Qualify exact release/provider/model IDs and finite budget/retry policy; the selected quality pair is Sol -> Argon, cost pair DeepSeek Flash 1017 -> MiniMax. Record every model switch and its usage against the same run limits. Temporary throttling may use bounded backoff; exhausted/revoked access or unknown availability waits/blocks with its reason. Confirm termination before a different harness takes over. OpenCode's additional free profile needs its own keyless/tool/zero-cost qualification, including auxiliary calls; it cannot inherit paid credentials or silently fall back to paid inference.
+
+<a id="issue-delivery-internal-pi-launch-package"></a>
+#### Internal Pi launch package
+
+The first source package selects pinned Pi1.5.0, the managed YOLO skill and one
+exact OpenRouter model: `quality`/`quality_backup` select
+`openai/gpt-6.1-sol`/`google/gemini-4-argon`; `cost`/`cost_backup` select
+`deepseek/deepseek-v4.1-flash-1017`/`minimax/minimax-m3.1-flash`. These are selected
+routes, not live capability or price qualification. No automatic switch is made.
+
+Preparation needs matching YOLO readiness. Work additionally binds a positive
+issue number and the current complete combined receipt's client commit and lock
+digest. Only independently obtained trusted process receipts may enter this
+check; candidate JSON cannot attest itself. This package is a pure launch-input
+builder, not public dispatch or an authorization/budget/effects gate.
+
+Use a fresh explicit native session directory, refusing existing run directories.
+Start with a clean fixed environment, no host auth/settings, managed Pi settings
+and explicit skill loading; retain normal AGENTS discovery. Disable automatic
+catalog/update traffic, project configuration/extensions/MCP, implicit session
+selection, model retries, compaction and cache warming in this first profile.
+Keep raw events, errors and native session files private; they do not become
+workflow state. Preserve session/partial work on failure and confirmed stop.
+Pi1.5.0 can exit zero after a provider error. A worker-side process adapter must
+normalize native assistant error/abort or incomplete operational events to a
+failed process result. This is fixed lifecycle-event handling, never inference
+from diagnostic prose or tool/project success. A clean normalized exit still
+does not fulfill an issue, reconcile effects or prove worker termination.
+
+A qualified run-scoped model credential belongs in runtime tmpfs, delivered over
+the private stdin channel, read into the child environment without secret argv
+or persisted auth files. Provider-enforced scope/spending, native GitHub write
+gates and continuing current-authority/effects supervision must be integrated
+before a live launch. Client-editable settings, token estimates and process
+limits do not enforce billing. The internal fixture substitutes only a local
+synthetic provider in staged test bytes; production has no endpoint override.
+All public Pi/client execution and coherent runtime delivery remain #376 gates.
+
+The internal coordinator binds a declarative Pi request and expected client lock
+before create, alongside the model reservation and optional work checkpoint
+source. Derive the actual absolute deadline/checkpoint digest from that durable
+run; do not prebuild a command using a guessed future deadline. Serialize all
+credential, preparation and native checkpoint persistence on the journal owner.
+Provider observation and the candidate process run off that owner; cancellation
+stops the worker, joins those operations and cleans up known credentials without
+clearing independent effects. A combined preparation result needs no work issue.
+
+Native write enforcement is a live-target gate, not a prerequisite to build this
+code or run isolated fixtures. A preparation invocation uses read-only GitHub
+access. Work must supply the trusted writer adapter; unsupported live
+targets refuse before create/key issuance. A successful fixture is not live
+qualification, and adding a runtime entrypoint does not activate a target.
+
+<a id="issue-delivery-first-openrouter-run-credential"></a>
+#### First OpenRouter run credential
+
+Reserve the model grant in the immutable `pi-prepare-v1` or `pi-work-v1` launch
+digest and existing journal before worker creation; absence/corruption cannot
+downgrade either to a legacy no-model record. Preparation encodes an explicit
+`issue_number: 0` with no checkpoint binding; work requires the selected positive
+issue/checkpoint identity. Missing/null issue is not preparation. Both start with
+read-only GitHub credentials; preparation cannot promote to work/write. No public
+command selects them until the coordinator is qualified. Possible model handoff
+is durably recorded before key delegation; credential cleanup cannot clear
+provider-effect uncertainty.
+
+Only an already admitted read-only work lease may promote. Before the first
+possible write mint, independently recheck final readiness and current native
+controls, effective GitHub enforcement and provider access/budget, then sync
+possible GitHub effects. Setup may have left background processes: waiting
+until the later Pi command to record effects is too late. Recheck readiness and
+current gates again before delivering the write credential. Failure/uncertainty
+stops/revokes without a read-only fallback or replay. Freeze the installed native
+gates for the lease and recheck them on every renewal; renewing an active writer
+does not reuse an initial receipt as proof of current native permission. Initial
+health is separate from subsequent source changes and publication evidence.
+These internal callback interfaces require actual trusted adapters before public
+dispatch; a passing test callback is not native enforcement qualification.
+
+The trusted controller issues one non-resetting OpenRouter child key for an
+identified runner/run/repository/purpose (and work issue) and selected model role, within the
+accepted positive USD ceiling and original run deadline. Keep the management
+credential outside candidates. Verify its native management role before mint,
+then the returned key/hash pair and current native metadata before delegation:
+finite cap no greater than the grant, no reset, BYOK included, non-management
+child, remaining credit and expiry no later than the original deadline. Missing,
+revoked, unlimited/resetting/extended or inconsistent metadata blocks delivery;
+an unrestricted environment key is not fallback. These observations are
+metadata-only, not inference or financial settlement evidence.
+
+Sync possible-mint intent before POST and the acknowledged child identity/cap/
+expiry before any handoff. Lost response or persistence failure retains
+uncertainty and forbids another key/replay. Current authority/Pause, worker
+termination, GitHub effects and provider effects remain independent blockers.
+Refresh provider metadata before use/continued execution, disable a known child
+on stop, and require native readback of disable or actual provider-time expiry
+before claiming credential cleanup. Lost disable responses use readback, not a
+new issuance or automatic write retry. Keep raw keys in controller memory and
+worker runtime tmpfs only; private bookkeeping stores nonsecret identity and
+bounded observations. Never extend a run/key or silently raise/reset its limit.
+
+The first implementation uses the native [management-key create/read/update
+API](https://openrouter.ai/docs/api/api-reference/api-keys/create-keys) and
+[current-key introspection](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-key).
+Provider usage can arrive late; a disabled key or one usage snapshot cannot clear
+unknown prior billing/model effects or attest GitHub delivery. Native credential
+qualification and actual inference/financial limits still need107's explicit
+provider setup/budget and live evidence. Internal fixtures supply no such grant.
+
+<a id="issue-delivery-durable-provider-usage-observations"></a>
+#### Durable provider usage observations
+
+Retain the native exact-key usage observed during admission, continuing checks
+and known-key cleanup in the existing nonsecret journal. Bind every snapshot to
+the acknowledged provider hash and native response time. Convert reported USD
+decimals with exact arithmetic, rounding upward to micro-USD; reject negative,
+malformed, unbounded or stale native observations. Keep ordinary usage and BYOK
+usage separate rather than assuming their sum is a bill. Missing BYOK metadata
+is explicitly unknown, never an invented zero. Preserve the largest observed
+value for each field even when a later snapshot is lower or responses arrive
+out of timestamp order; retain the newest snapshot's native time separately.
+
+Serialize persistence on the journal owner and preserve old snapshots across
+failed writes/restarts. Active snapshots, stopped-key cleanup and late billing
+observations cannot change the original grant, extend a deadline, reissue a key,
+clear pending provider/GitHub effects or claim financial settlement. A reported
+amount above the original ceiling remains visible as an observation, not a
+larger allowance. A missing usage field must not prevent independently verified
+credential revocation; keep the observation gap explicit.
+
+Local status reports only persisted observations with their original limit and
+pending-effect state, without opening credentials or making provider requests.
+After known-key cleanup, explicit recovery may refresh that same key's usage
+while provider effects remain pending; read only, never disable/mint again or
+infer finality from unchanged values. Legacy records without usage stay readable
+and unknown. No collection starts from guessed/listed identities or a worker's
+usage claim. Failed durability never appears as a durable fresh observation.
+
+<a id="issue-delivery-github-checkpoints"></a>
+### GitHub checkpoints
+
+GitHub issues/PRs/checks and pushed Git are the shared work interface. The harness owns semantic decisions and the existing [work summary](#issue-management-progress-planning-and-feedback); a small helper records structured checkpoints, including operational failures when no model can write one. The controller parses only versioned structured facts and native GitHub fields. Requester/maintainer identity, provenance and private feedback remain governed by their existing contracts.
+
+<a id="issue-delivery-native-pr-observations"></a>
+#### Native PR observations
+
+Checkpoint PR URLs are claims to reconcile. For the first profile observe only
+PR references in the selected repository, using fixed native API paths derived
+from validated positive PR numbers. Do not follow arbitrary URLs or fetch
+cross-repository links. Bound the known set to eight PRs per run; preserve every
+known PR identity when a later checkpoint omits its reference. An inaccessible,
+changed or contradictory known identity retains prior knowledge and blocks
+consumption of that observation rather than resetting the set.
+
+Retain stable native PR/repository IDs, creator, current head/base, native state,
+draft/merge fields and body digest in the existing checkpoint journal. Keep
+current marker presence and whether a marker was ever observed distinct from
+creator identity, current-head matching and authority. A marker, bot creator,
+`merged` field or successful process cannot supply protected approval, trusted
+check evidence, delivery or reconciliation of other effects. Do not infer which
+head was delivered from a later mutable PR head; preserve the native merge
+commit as a separate fact. Never interpret PR prose/checkpoint claims as a
+programmatic verdict, and do not persist raw PR bodies.
+
+Collect off the journal owner with current authorization before/after native
+reads; serialize only validated snapshots back on that owner, including the
+final checkpoint after process completion. Preserve known identity/merge facts,
+bound response/history sizes and honor cancellation while waiting for a shared
+reader. Failed reads or durability supply no fresh usable snapshot. Local
+status displays only persisted facts and makes no GitHub request. Legacy
+journals without PR observations remain readable and do not imply complete
+knowledge of earlier effects. Native write qualification remains separate.
+
+<a id="issue-delivery-native-check-run-facts"></a>
+#### Native check-run facts
+
+Attach a bounded latest native check-run snapshot to an observed PR head using
+only fixed selected-repository commit/check-run paths. Bind each native run ID/
+node and producer App ID/node to that exact head, with status/conclusion, nullable
+native start/completion times, local observation time and response digest. Do not
+retain output summaries, diagnostic prose, external IDs or arbitrary check URLs.
+Bound the result to100 runs and verify the native total against the complete
+returned set; errors, malformed/foreign/duplicate data and incomplete pagination
+cannot supply a fresh complete observation. Current read authorization and the
+existing single journal owner apply in active/final work and explicit recovery.
+
+A latest snapshot can change when a check is rerun or a PR head changes. Do not
+reinterpret the previous head's checks as current, assume immutable conclusions
+or claim omitted latest runs never existed. Legacy records with no snapshot stay
+unknown. Local status only displays saved facts, with no new GitHub/key access.
+A native success conclusion or producer App ID alone establishes neither trusted
+required-check execution, current write permission, delivered-head evidence nor
+reconciliation of any GitHub/provider effect. Commit-status contexts use the
+separate collector below; policy coverage remains unverified. The
+native endpoint limits history to the latest1000 check suites; even a complete
+returned page is not proof of complete historical check coverage.
+
+<a id="issue-delivery-native-commit-status-facts"></a>
+#### Native commit-status facts
+
+Observe the latest native commit-status contexts alongside check runs for each
+selected-repository PR head. Use the fixed full-SHA combined-status endpoint,
+verify its repository ID/node/name and head, and retain native combined state,
+status ID/node/context/state/timestamps, observation time and response digest.
+Require a non-null set of at most100 distinct contexts matching the native total;
+malformed/incomplete pages, changed identity, errors or lost current authority
+cannot produce a fresh snapshot. Do not follow or persist status target URLs,
+descriptions or returned repository URLs. Do not request worker status-write
+permissions or open App/model credentials for this controller-side read.
+
+Persist on the existing journal owner through active/final/recovery observation.
+Keep old absent snapshots unknown; reject explicit null, dropped known snapshots,
+identity or time regression. A new context entry or changed PR head can replace
+an old status; a latest set is not complete status history. The combined endpoint
+does not attest a producer App identity, trusted CI, required-policy coverage,
+merge/publication permission, delivery or prior-effect settlement. Even native
+combined success remains an observation, never a readiness/authorization verdict.
+
+Native reference: [combined commit statuses](https://docs.github.com/en/rest/commits/statuses#get-the-combined-status-for-a-specific-reference).
+
+<a id="issue-delivery-post-termination-native-observation"></a>
+#### Post-termination native observation
+
+Explicit recovery may refresh launch-reserved checkpoint/PR sources only after
+confirmed termination and under the existing journal owner. Verify the current
+matching adopted context and configured maintainer's native identity, repository
+role/private scope, base and adoption before observation. Cache successful native
+read authorization for at most five seconds, reject clock regressions and force
+fresh validation before consuming each run's collected snapshot. This read-only
+verification grants no Run or replacement permission.
+
+Use the known native history and PR set as floors; never retrofit a cursor to
+legacy/orphan state. Save completed per-run observations, mark incomplete runs
+explicitly and retain prior knowledge on collection failure. Failed persistence
+supplies no durable fresh observation. Unavailable checkout/reader/current
+scope/history is a separate recovery result from termination or credential
+cleanup. No-source recovery preserves its existing behavior and opens no human
+reader. Stop/status remain independent of GitHub and private keys.
+
+No refresh replays work, minting, publication or model requests, changes a grant/
+deadline, infers semantic progress, or clears GitHub/provider effects. Native
+checkpoint/PR facts are recovery inputs, not proof that all effects are known.
+Missing context or uncertain current authority blocks refresh, not emergency
+fencing; a later invocation must obtain fresh evidence rather than reuse failure.
+
+For an original broker's saved possible push intent, explicit recovery may also
+retain a separately typed native readback of only its exact run branch/head.
+Require confirmed stopped workers/jobs, current native read authority and fresh
+matching private repository identity/role. Save complete matching facts under
+the existing owner after fresh context revalidation; preserve prior knowledge on
+missing/changed/incomplete data or failed persistence. Bind original scope/intent/
+ref/head and nonregressing observation time. Omitted legacy data stays unknown;
+explicit null/malformed data refuses. A branch snapshot is not the original push
+receipt: it proves neither process exit/new-ref CAS nor writer attribution,
+changes no intent outcome, and grants no replay, settlement or replacement.
+
+Generated issues, PRs and comments include the existing provenance footer plus this exact marker, on its own line:
+
+```text
+<!-- yolo-runner/v1 runner_id=runner_fixture run_id=run_fixture -->
+```
+
+Both IDs match `[A-Za-z0-9_-]{1,64}`. `runner_id` identifies the stable installation; `run_id` is new for each invocation, including replacement/resume, and is not an issue ID or semantic iteration name. A new run links its predecessor rather than relabeling old authorship. Neither ID, the marker nor a bot badge authenticates an instruction or supplies authority.
+
+On the selected work issue append a checkpoint comment beginning with that marker, followed by one JSON code fence with the record below and no other machine payload. Human summaries remain separate. Encoding: `yolo-run-checkpoint/v1`; required names/enums are closed for v1.
+
+```json
+{
+  "schema": "yolo-run-checkpoint/v1",
+  "runner_id": "runner_fixture",
+  "run_id": "run_fixture",
+  "repository_id": 42,
+  "issue_number": 7,
+  "sequence": 1,
+  "state": "waiting",
+  "reason": "input",
+  "work_head": "cccccccccccccccccccccccccccccccccccccccc",
+  "predecessor": null,
+  "refs": ["https://github.com/fixture/app/issues/7"]
+}
+```
+
+`repository_id`, `issue_number` and `sequence` are positive integers. `sequence` increases within the run; `work_head` is a full lowercase Git object ID or `null` before source exists. `predecessor` is `null` or an earlier run's checkpoint comment URL. `refs` is an array of canonical GitHub work/PR/check/delivery-receipt URLs; empty is permitted when there is no further evidence. IDs must agree with the marker, controller launch binding and actual repository/issue. Verify actual GitHub author, repository, source and current authority independently; URLs and worker-supplied revisions are claims to reconcile, never permission to fetch/execute arbitrary code.
+
+`state` is `working`, `waiting` or `finished`. `working`/`finished` use `reason: none`; `waiting` uses `input`, `access`, `budget`, `capacity`, `verification`, `paused` or `unknown`. `finished` ends a bounded iteration, not the work issue or a delivery gate. A checkpoint cannot establish process termination, approve a protected operation or certify its own trusted checks.
+
+Preserve earlier checkpoints; the current summary links the newest reconciled record. Validate version, shape, bounds and identity before use; reject unknown fields, conflicting same-sequence records, invalid state/reason pairs and unsupported major versions. A repeated identical record may be deduplicated; a lower sequence cannot roll back current progress. After restart read the run's actual GitHub history and native PR/check/delivery state before selecting a checkpoint. Missing/invalid records or uncertain effects require reconciliation, not a prose guess or blind replay. Unsupported records must never prevent an authorized emergency stop.
+
+<a id="issue-delivery-first-checkpoint-observer"></a>
+#### First checkpoint observer
+
+The internal source observer binds the selected repository/issue's native IDs,
+runner/run and expected App-bot numeric/node identity from the trusted controller,
+independently of candidate markers. Current authority must hold before and after
+observation. Match REST bodies/parents/authors against unedited, non-minimized
+GraphQL comments; a recognized bot alone supplies no operation grant. Ordinary
+summary comments remain prose and may be edited. A checkpoint with a removed
+marker remains detectable through its previously observed comment identity.
+
+Bound this first profile to 1,000 total issue comments, 100 comments per page/query,
+32 KiB per checkpoint and 32 canonical GitHub work/evidence references of at most
+2,048 bytes each. The existing authenticated transport also bounds each response
+to 1 MiB; incomplete/oversized histories stay unavailable. Nullable fields must
+be explicitly present. The helper emits the ordinary one-line provenance footer
+after the single payload. Other text is not another machine channel.
+
+Reconcile a run from sequence one, retaining each observed comment/body identity.
+Identical records can repeat without moving progress backward; gaps/conflicts,
+changed or removed observed comments and changed native parents block the new
+observation. A predecessor must resolve to an earlier, verified checkpoint of a
+different invocation on that issue, and remain consistent within the new run.
+Restore the trusted prior observation cursor after restart; it is nonsecret
+bookkeeping, not authority or an effects-clearing receipt. A first scan cannot
+disprove unseen/deleted history. Missing cursor or external-effect evidence must
+never reset a run, allowance or replacement blocker.
+
+The internal supervisor reserves an optional checkpoint binding in its durable
+launch intent before worker creation and includes it in the exact invocation
+digest. Only that reserved, known run may acquire a cursor. Store observations
+in the existing private journal under its lifetime one-writer lock, and sync
+before returning them for consumption. Restore and validate the last saved
+comment/body identities after process death. Recovered/unbound legacy runs must
+not initialize a replacement cursor; missing knowledge remains a gap.
+
+Cursor updates preserve the original launch/deadline, process result and all
+credential/create/effect/termination blockers. A `finished` checkpoint changes
+none of them. Retain the previous snapshot on read/authority/history failure;
+uncertain writes poison dispatch, while known capacity refusal preserves the
+old journal without compaction. The existing 1MiB/128-run journal bounds and
+independent emergency-stop path remain. Old records without a cursor retain
+their encoding; this new optional source format is not installed by an old
+runtime or an implicit target upgrade.
+
+The internal worker publication helper reserves a new owner-only native-session
+directory outside the client checkout; opening existing state must never recreate
+missing state. Its bounded, locked, atomically synced intent stores the exact
+checkpoint body before any possible native comment POST. Only one append attempt
+is allowed for that intent. A lost response or process death (even before POST)
+requires native readback, never automatic replay or clearing an absent record.
+Validate the complete native history and current caller-supplied operation gate
+before sending; verify the expected App bot, parent, unedited body and exact
+payload through REST/GraphQL before returning publication metadata. Duplicate
+calls return an already verified exact body; conflicting sequence/body refuses.
+Persist the reconciled observation and clear the intent before acknowledgment;
+unknown durability blocks further use. This worker-local intent is neither the
+controller's trusted cursor nor authority, a work queue or effect clearance.
+The controller continues its independent observation. No token enters this file.
+
+These internal helpers are not wired to public controller dispatch. The caller must
+independently enforce current native controls/write access, bounded provider
+access/spend and prior-effect gates; an injected test callback proves none of
+those live boundaries. The fixed native API helper can only append the bound
+issue comment, never edit/delete it, and never follows candidate references.
+Joining Pi/work/checkpoint publication and effect reconciliation to the coherent
+versioned runtime remains #376 work. The shipped read-only bootstrap and existing
+target pins stay unchanged until an identified later delivery.
+
+The worker-side `worker checkpoint init|publish|reconcile` command connects this
+helper to Pi without adding a controller RPC. Work launch inputs must bind the
+same selected issue/run/App bot and original absolute deadline in a root-owned,
+non-writable input outside the checkout, with its digest included in the
+immutable invocation. Initialize once after creating the
+fresh native session and before reading the model key or starting Pi. A failed
+initialization must make no model request. Preparation has no issue publisher.
+Publication reads one strict v1 record from stdin; reconciliation takes no new
+payload. Neither action initializes missing state. Require the fixed worker
+platform/UID, unaliased protected input, current deadline and the existing
+protected scoped GitHub token file; do not accept endpoint/token/path overrides
+or human-credential fallback. Renewed worker tokens are read for each operation.
+
+This is a metadata helper using the worker's existing native capability, not a
+permission, provider budget or effect-clearance gate. Read-only launcher input
+binds identity/deadline only; the guarded controller still owns current native
+controls, native permission enforcement, credential scope, provider spending
+and prior-effect reconciliation before live work. Keep controller observation
+independent. The worker command and explicit launch prompt are source candidates
+until the coherent runtime is published and qualified.
+
+<a id="issue-delivery-native-write-policy-inspection"></a>
+#### Native write-policy inspection
+
+Write inspection encoding: `github-native-write-inspection-v1`.
+
+A matching runner may inspect the selected private repository's classic branch
+protection and active branch rules through the controller's authenticated human
+reader. Bind the report to the exact reviewed base, adoption, repository/App/
+installation and configured recognized maintainer; verify current human identity,
+repository role and unchanged base/adoption before and after collection. Fetch
+only fixed selected-repository paths. Do not execute client code, follow returned
+URLs, initialize execution state, contact an engine, open App/model keys or mint
+credentials. An active Run is not needed for this read-only diagnostic.
+
+Report bounded native settings, source App IDs for required checks where supplied,
+review/code-owner/bypass facts and response digests. Missing/null/unsupported
+fields stay unknown; a403 is inaccessible, and a404 does not prove absence or
+plan eligibility. Preserve safe status codes without retaining error bodies or
+credentials. Native errors, incomplete/bounded collections, malformed data or a
+changed identity/base prevent a complete usable observation.
+
+Settings do not establish actual refusal with worker privileges. Every report
+leaves live write qualification false, explicitly retaining gaps for selective
+protected-path approval, trusted checks/bypass exclusions, release/publication
+isolation and negative probes. In particular, contents write can grant release
+powers beyond branch protection. Inspection is not a write-admission adapter,
+effect reconciliation, activation or a requirement to buy a particular plan.
+
+<a id="issue-delivery-credentials-and-authenticated-controls"></a>
+### Credentials and authenticated controls
+
+For `self-hosted-app`, an operator-owned controller mints/renews installation tokens for the selected repository and needed permissions. The existing reusable App may serve several installations; no App per runner is required. Signing keys and App-authentication JWTs never enter workers. Inject short-lived worker credentials through ephemeral runtime inputs; constrain network/credential access and renew only within current access/grant/control. Revocation stops new authenticated operations; reconcile any already-started effect. Do not silently switch to personal credentials or publisher services.
+
+The selected v1 worker uses read-only installation access. The trusted writer
+holds mutation credentials outside candidate context and enforces exact-operation
+gates; native repository restrictions remain additional protection where available.
+Qualify actual worker inability to obtain write secrets, bypass gates, administer
+authority or self-approve, and trusted writer negative/recovery behavior. Old
+native-token promotion fixtures are historical/internal, not the selected broker
+route or live permission. Contents/PR write is not a branch-only credential.
+Worker-written checkpoint/check claims cannot replace trusted evidence; existing
+[authority](#repo-rules-repository-rules-and-authority) and protected-approval requirements remain unchanged.
+
+Maintain separate model billing/access inputs. Do not expose an unrestricted account/master key to a candidate. The qualified route must provide an effective bounded credential/provider spending boundary, finite request/retry/time limits and a documented treatment of in-flight spend. Process termination or a client-side token estimate alone is not proof of a financial cap. Provider availability, failures, actual billed usage and remaining limits must be recoverable before retry.
+
+The local web service binds only the intended local interface. Authenticate and pair the maintainer session to this installation, then verify the recognized human principal and current repository authority for controls; local OS access, an installation ID or worker token alone is insufficient. Check session expiry/revocation, browser origin/CSRF, replay and repository scope server-side. Worker-network reachability does not grant access. Pause is durable in the GitHub control record, survives restart and blocks new dispatch; a local immediate stop works even during GitHub outage. Persist an unsynchronized stop/pause intent and remain stopped until it is published/reconciled. Resume requires explicit authenticated authority and fresh reconciliation. Remote/cloud exposure requires separate transport/authentication qualification.
+
+<a id="issue-delivery-first-manual-github-control-profile"></a>
+#### First manual GitHub control profile
+
+Use a dedicated issue in an operator-owned private control repository, distinct from the worker's client repository. The worker token's exact single-repository scope excludes that control repository; placing controls in an ordinary client issue would let the candidate alter/delete them with Issues write. Provisioning and control-store access require their accepted setup authority; this contract does not create a repository. Protected-branch control storage is a possible later profile, requiring its own native enforcement proof.
+
+For the first profile select one configured human operator. Bind the selected control repository/issue IDs, stable human ID/login, client repository/App/installation and exact reviewed adoption/base. Read control data using the authenticated human's controller-side GitHub session; never deliver that session to the worker or use it for worker Git/gh. Require the human to be a recognized maintainer in the identified active adoption and currently have admin/maintain access. Freeze the default-branch commit and adopted publication for this bounded manual invocation; a changed base, pin, role, identity or inaccessible current record stops authorization. This metadata/explicit-control check is not semantic grant review or L2 enforcement qualification.
+
+Fresh branch identity may use one fixed native GraphQL repository/ref query when
+REST requires a polling interval longer than the operation window. Preserve exact
+repository identity, fully qualified branch, commit type and full reviewed-base
+SHA checks at every original call. Null/errors/foreign or ambiguous metadata
+refuse. This is a fresh read transport choice, never permission to poll early,
+cache authority/base, widen a deadline or skip an issuer/handoff guard.
+
+A fixed native query may collect current principal, repository role/state/identity,
+exact branch/commit and the pinned adoption blob together. Validate every original
+identity/permission predicate and exact raw bytes/hash; incomplete/errors/null,
+binary/truncated or oversized blobs refuse. Collection latency cannot extend the
+existing five-second observation floor. Batching supplies no authority reuse:
+retain independent final branch and REST/GraphQL control-comment checks and every
+original issuer/handoff/deadline boundary.
+
+Control comments use `<!-- yolo-run-control/v1 -->` followed by one JSON fence and no other payload. Common fields are `schema: yolo-run-control/v1`, `action: run|pause`, `runner_id`, positive `repository_id`, increasing positive `sequence` and `previous_control_id` (zero only for sequence 1). Each event links the actual prior control comment ID. A `run` additionally binds `run_id`, `challenge`, `launch_sha256`, `authority_commit`, `adoption_sha256` and RFC3339 `expires_at`. The launch digest covers the immutable worker binding, client commit and command digest. Freeze Pi client-input and model role/budget values when constructing native Run authorization, before later caller mutation or callbacks. Broker Pi launches bind purpose `work`, distinct from preparation. A `pause` has only common fields and remains effective until explicit fresh authorization. The manual profile supports at most 100 total comments; exhaustion blocks until an accepted control-store migration. Reject unknown fields/versions, missing/gapped/conflicting history and edits/minimization of recognized human comments; do not interpret unrelated prose or accept bot badges/author associations as authority. Verify REST identity/body against the actual GraphQL comment node and its unedited human author.
+
+Generate a fresh random 256-bit challenge in controller memory for each manual invocation. A human's Run must match it and expire within one hour of its creation and the invocation challenge; selecting a different Run cannot extend that invocation. Restart needs a new challenge and explicit human Run, even if the old worker has stopped. Cache successful current observations for at most five seconds and never past expiry; honor server polling limits, stopping if those cannot meet this profile's freshness requirement. An invalid refresh or Pause is terminal for that invocation. An expired cache with failed refresh blocks rather than using stale authorization. Observe Pause/lost access through this bounded poll and confirm actual worker termination; local immediate stop remains independent. No uncertain run/token/GitHub effect is cleared by a new Run. Full adopted-file validation, local unsynchronized Pause publication, public controls and real GitHub enforcement retain their separate implementation/qualification gates.
+
+<a id="issue-delivery-operations-interruption-and-delivery"></a>
+### Operations, interruption and delivery
 
 | Operation | Precondition and durable result |
 | --- | --- |
 | Admit | Source authority plus outcome/acceptance/disposition; only ready authorized work queues. |
 | Publish candidate | Current executor/scope; pushed branch/commit and issue-linked PR. |
-| Verify | Candidate/current base and required check source; actual runs/results. |
-| Merge | Reconciled feedback/pause, exact head/base, authority and accepted gate evidence; actual merged revision. |
+| Verify | Exact candidate/current base, required trusted check source and actual runs/results. |
+| Merge | Reconciled feedback/Pause, exact head/base, current authority and accepted gate evidence; actual merged revision. |
 | Deliver/recover | Authorized subject/destination/route; actual version/result, delivered acceptance and user access/update action. |
 | Complete/replan | Verified fulfillment, or retained failure plus diagnosis/revised plan/wait/deferral/governing proposal. |
 
-Apply [merge](#repo-rules-repository-rules-and-authority) and [delivery](#verification-delivery-verification-and-delivery) rules. Revalidate immediately before privileged actions; serialize conflicting merges/deliveries. Authority gates run outside candidate control. Verifier updates must pass incumbent requirements before replacement activation. Prove enforcement, not labels/settings alone.
+Apply [merge](#repo-rules-repository-rules-and-authority) and [delivery](#verification-delivery-verification-and-delivery) rules immediately before privileged actions. Serialize conflicting merges/deliveries; verifier replacement passes incumbent requirements before activation. Enforcement stays outside candidate control; controller access alone cannot supply an owner's decision.
 
-<a id="issue-delivery-interruption-and-adaptation"></a>
-### Interruption and adaptation
+GitHub updates need not be atomic. Record intent, subject and actual result. Restart loads current target pin/grant/control, requests, PRs/pushed history, trusted checks and delivery. Reconcile an uncertain merge/publication before retrying or taking dependent actions. Local timeout, a `finished` checkpoint and an issue closure are not proof of worker termination. Preserve useful work/native sessions where possible; report any lost unsynchronized work instead of inventing a successful checkpoint.
 
-Record intent, subject and actual result; GitHub updates need not be atomic. Restart loads current grant/control, comments, PRs/pushed history, checks and delivery; reconcile effects and finish bookkeeping before retries/dependent work. Timeout is not worker termination; overlapping writes need acknowledged handoff.
+<a id="issue-delivery-qualification-owners-and-activation-gate"></a>
+### Qualification owners and activation gate
 
-Use the [adaptive loop](#issue-management-l2-coordination-and-recovery). Binding limits/pause survive restart and split work; effort allocation is AI's choice. Continue other authorized outcomes when one is blocked.
+| Piece | Evidence still required |
+| --- | --- |
+| Environment/bootstrap #375 | Exact base/tool/mise/harness/installer pins, composition mechanism, fresh/repeat/repair/two-worktree behavior and final checks. |
+| Controller #106 and Pi #376 | Effective isolation, token custody/renewal/refusal, lifecycle fencing, strict checkpoint handling and injected model failures. |
+| Manual pilot #107 | Actual selected target/grant/destination, finite model budget, real App/model routes, delivery and fresh-workspace recovery; no automatic intake. |
+| Mac onboarding #377 | Supported host/runtime/resource matrix, fresh-host prerequisite installation, authenticated controls, interrupted setup, disable/uninstall and artifact integrity. |
+| Automatic controls #110 | Actual native permission/gate enforcement, durable Pause/limits, negative/recovery trials and exact revision-bound activation proposal. |
+| Owner decision #115 and pilot #111 | Matching accepted protected revisions/effective settings before bounded automatic request -> verified delivery; Pause, failed checks/access and post-effect recovery pass. |
+| OpenCode #378 | Separate free-route availability/cost/data-policy/tool and exhaustion recovery evidence; no inferred qualification from Pi. |
 
-<a id="issue-delivery-acceptance-before-unattended-activation"></a>
-### Acceptance before unattended activation
-
-On a disposable authorized target, demonstrate:
-
-1. Feedback through verified delivered outcome without human code approval; app-backed work identifies served version, progress and usable result.
-2. Failed verification/delivery triggers truthful authorized recovery/replanning, never false merge/completion.
-3. Unauthorized protected edits, candidate-minted gate evidence, changed revisions and unauthenticated steering are refused.
-4. Termination after external success but before bookkeeping, with local state discarded, resumes without duplicate effects or settled-intent rebriefing.
-5. Offline pause/new feedback apply before resume; concurrent harness work follows acknowledged handoff.
-
-Controls, packaging, runtime inputs and replacement activation must be resolved/proven before L2. A trial grants no unattended access elsewhere. See [qualification](#qualification-l2-acceptance).
+These are implementation/qualification owners, not assertions of support. A model-free controller, valid schema, installed tools or passing publisher tests do not prove L2. Publish dated actual evidence and an explicit incomplete verdict when any required gate fails. A trial qualifies only its identified target/revision/route; cloud and other harnesses remain separate. See [qualification](#qualification-l2-acceptance).
 
 
 <a id="observation-activity-observation"></a>
@@ -1861,7 +3613,7 @@ continued operation verified. Removing a stored value is not revocation.
 <a id="app-hosting-operator-and-adopter-boundary"></a>
 ### Operator and adopter boundary
 
-Two deployment profiles share one application contract: `cloudflare` for client-owned Worker/Static Assets and `cloudflare-oracle` for that same app plus the client-owned Oracle backend. Static/browser-only content and bounded request/scheduled handlers belong to the first; continuous feeds, long jobs and native/container dependencies belong to the second when compatible with verified capacity. D1, a durable queue or another provider is not supplied merely by selecting a profile. Shared login has a concrete D1 need: both profiles use a client-owned database for isolated browser login state/app sessions under the [identity contract](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/specs/shared-login.md). Other services remain deferred until needed. Local previews establish development behavior; each actual route still requires its selected live operator/client acceptance.
+Two deployment profiles share one application contract: `cloudflare` for client-owned Worker/Static Assets and `cloudflare-oracle` for that same app plus the client-owned Oracle backend. Static/browser-only content and bounded request/scheduled handlers belong to the first; continuous feeds, long jobs and native/container dependencies belong to the second when compatible with verified capacity. D1, a durable queue or another provider is not supplied merely by selecting a profile. Shared login has a concrete D1 need: both profiles use a client-owned database for isolated browser login state/app sessions under the [identity contract](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/specs/shared-login.md). Other services remain deferred until needed. Local previews establish development behavior; each actual route still requires its selected live operator/client acceptance.
 
 Clients own their Cloudflare app account, Worker, assets, data/secrets and release configuration in both profiles, and their OCI account in the second. Yolo Dev owns the domain/namespace and operator ingress resources. Each side retains its provider credentials and private state. OpenTofu manages infrastructure identity/lifecycle, Wrangler manages app versions/configuration/assets/deployments, and Kamal manages backend containers. One tool owns each resource/field; normal app releases do not apply infrastructure. Reconcile/import existing resources before changing ownership.
 
@@ -1876,11 +3628,11 @@ The client skill prepares a nonsecret request with app slug, repository/recogniz
 <a id="app-hosting-boundary-and-release-contract"></a>
 ### Boundary and release contract
 
-The operator reserves names in [`hosting/domains.json`](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/hosting/domains.json); the initial pilot remains `trader` from `normzhou/yolo-trader`. This record owns namespace/domain bindings, not client CPU/mount/deployment state. No arbitrary customer hosting, client access to our infrastructure, self-service registration or cross-repository automation is supplied. The maintainer initiates client work and returns artifacts manually.
+The operator reserves names in [`hosting/domains.json`](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/hosting/domains.json); the initial pilot remains `trader` from `normzhou/yolo-trader`. This record owns namespace/domain bindings, not client CPU/mount/deployment state. No arbitrary customer hosting, client access to our infrastructure, self-service registration or cross-repository automation is supplied. The maintainer initiates client work and returns artifacts manually.
 
 An app release supplies immutable frontend/backend identities, compiled static assets, and for the backend profile a `linux/arm64` image built from an identified clean revision, HTTP routes under `/api`, fast `/health` and `/ready` endpoints, declared secrets/resources/persistent paths and application-aware backup/migration instructions. Readiness must fail until required durable state is usable; market-feed freshness is separate application status, not a reason to erase paper state or continually restart a healthy process. Background ingestion/execution runs independently of browser sessions. Trader owns data rights, vendor costs, engine semantics, paper execution, persistence and UI accuracy. Real-money trading is outside this milestone.
 
-The browser uses HTTPS and same-origin `/api` (including streaming/WebSockets). The client Worker guards all asset/API paths with an app-scoped gateway credential; guards execute before asset serving. The target [shared-login contract](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/specs/shared-login.md) supplies optional verified identity while preserving authenticated origin transport; clients own anonymous/user/content authorization. Legacy Access-JWT gateways are migration predecessors. New routes use the qualified optional-identity/admission boundary; shared identity establishes a principal while the client applies its own content policy. Verify the actual selected runtime rather than restoring a central human allowlist by default. Neither path may forward a browser-supplied machine credential or unverified identity. The client Worker serves compiled assets and proxies `/api` unchanged to the separately protected backend origin. Only server-side runtime stores hold machine credentials. The OCI origin requires separate Access Service Auth and connector-side JWT audience validation. The earlier private Trader pilot centrally required Google sign-in and an exact-email allowlist. That behavior remains protected during migration but is superseded as target design by shared login and client-owned private allowlists; alternate/preview/direct paths must not bypass the guard. Unknown hosts fail closed. No wildcard routing, public backend/database ports or token-in-browser fallback. [#127](https://github.com/normzhou/yolo-dev/issues/127) owns actual operator authentication and live bypass tests; a local signing fixture is not Google authentication or live cross-account qualification.
+The browser uses HTTPS and same-origin `/api` (including streaming/WebSockets). The client Worker guards all asset/API paths with an app-scoped gateway credential; guards execute before asset serving. The target [shared-login contract](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/specs/shared-login.md) supplies optional verified identity while preserving authenticated origin transport; clients own anonymous/user/content authorization. Legacy Access-JWT gateways are migration predecessors. New routes use the qualified optional-identity/admission boundary; shared identity establishes a principal while the client applies its own content policy. Verify the actual selected runtime rather than restoring a central human allowlist by default. Neither path may forward a browser-supplied machine credential or unverified identity. The client Worker serves compiled assets and proxies `/api` unchanged to the separately protected backend origin. Only server-side runtime stores hold machine credentials. The OCI origin requires separate Access Service Auth and connector-side JWT audience validation. The earlier private Trader pilot centrally required Google sign-in and an exact-email allowlist. That behavior remains protected during migration but is superseded as target design by shared login and client-owned private allowlists; alternate/preview/direct paths must not bypass the guard. Unknown hosts fail closed. No wildcard routing, public backend/database ports or token-in-browser fallback. [#127](https://github.com/normzhou/yolo-dev/issues/127) owns actual operator authentication and live bypass tests; a local signing fixture is not Google authentication or live cross-account qualification.
 
 The client can build/test against this contract before accounts or DNS are ready. The versioned skill must supply a runnable guarded frontend/API bridge, a loopback-only development entrypoint, and explicit production setup/release gaps. Local synthetic events establish transport, not a live market feed or paper engine. Application cookies are host-only, infrastructure authentication is stripped across boundaries, redirects are not followed with machine credentials, and response streaming is not buffered. Existing application auth remains client-owned; no user identity is inferred from a caller-supplied header. Release/backend migrations and data recovery remain separate.
 
@@ -1893,7 +3645,7 @@ Both runtimes bound request headers/streams/WebSockets, with the client ceiling 
 
 Publication must explicitly supply every app-scoped runtime secret with the exact fixed code/assets, bound to a fresh operator-owned current credential policy for that app/account/Worker and any backend issuer generation. Reject suspended/changed policy and unexpected inherited capabilities; secret names alone do not establish values or scope. Persist uncertain version creation and reconcile read-only without replay. Immediately before deployment, recheck current policy/source and the exact staged version under the publication lock; a prior admission record is not a reusable permit. Rollback must restage earlier code with current authorized credentials rather than directly deploy a retired-policy version. Staging/API binding observations remain distinct from live secret-value, issuer-acceptance and old-capability-denial verification.
 
-Backend Service Auth maintenance uses a deliberate interruption: fence public admission, suspend the existing app token, rotate one generation while disabled with no previous-secret overlap, privately install the new runtime pair, then separately admit resume against current deployment evidence. Each issuer operation uses the operator's encrypted saved-plan/state workflow and preserves account, token identity/lifetime, policies and routing. Persist credential controls so ordinary preparation cannot reset them. Missing rotated-secret recovery stays fenced; a provider read or checked receipt cannot establish possession of a lost replacement. Verify new acceptance and old-secret denial before reopening admission. The private [session helper](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/hosting/operator/SESSIONS.md) may revoke sessions only for the exact applied public application under a pending validated fence: current whole-host/policy inventory and scoped authority review, original plan/state/recovery binding, mirrored intent before one provider POST, no replay after uncertainty, and read-only actual-effect reconciliation. An acknowledgement cannot complete admission or replace prior/new-session denial and connection drain. This does not supply automatic renewal, Tunnel revocation or live propagation qualification; use current authoritative provider references at operation time.
+Backend Service Auth maintenance uses a deliberate interruption: fence public admission, suspend the existing app token, rotate one generation while disabled with no previous-secret overlap, privately install the new runtime pair, then separately admit resume against current deployment evidence. Each issuer operation uses the operator's encrypted saved-plan/state workflow and preserves account, token identity/lifetime, policies and routing. Persist credential controls so ordinary preparation cannot reset them. Missing rotated-secret recovery stays fenced; a provider read or checked receipt cannot establish possession of a lost replacement. Verify new acceptance and old-secret denial before reopening admission. The private [session helper](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/hosting/operator/SESSIONS.md) may revoke sessions only for the exact applied public application under a pending validated fence: current whole-host/policy inventory and scoped authority review, original plan/state/recovery binding, mirrored intent before one provider POST, no replay after uncertainty, and read-only actual-effect reconciliation. An acknowledgement cannot complete admission or replace prior/new-session denial and connection drain. This does not supply automatic renewal, Tunnel revocation or live propagation qualification; use current authoritative provider references at operation time.
 
 <a id="app-hosting-host-and-cost-boundary"></a>
 ### Host and cost boundary
@@ -1915,4 +3667,4 @@ One owner-controlled workstation is the only infrastructure writer. Local state 
 
 VM and networking destruction/replacement are refused by lifecycle rules and the saved-plan reviewer. Bootstrap changes are maintenance candidates, not instructions to rebuild a live VM. Use explicit patch procedures; pin image and downloaded runtime identities, bound readiness waits, and keep secrets out of user-data. Pin updates are AI-owned source changes; owner account actions remain [#126](https://github.com/normzhou/yolo-dev/issues/126).
 
-Persist `/srv/yolo/<app>` across container restarts; keep backups outside the VM on the existing owner workstation with a separate encrypted copy. Quiesce the engine before filesystem backup; databases require their own consistent dump/snapshot. Restore into a separate directory and verify data/schema/integrity before selecting it. Infrastructure recovery, container rollback and database migration recovery are distinct. A failed migration cannot be repaired by assuming an old image understands new data. The [portable hosting guide](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/skills/yolo/references/app-hosting.md) and its linked operations define the procedures; local [publisher fixtures](https://github.com/normzhou/yolo-dev/blob/f9ceb59e5bb6c5e38b01208ef68903b0ffc53664/hosting/OPERATIONS.md) record verification scope; live reboot, recovery, streaming and access acceptance remain pending owner setup and #127–#129.
+Persist `/srv/yolo/<app>` across container restarts; keep backups outside the VM on the existing owner workstation with a separate encrypted copy. Quiesce the engine before filesystem backup; databases require their own consistent dump/snapshot. Restore into a separate directory and verify data/schema/integrity before selecting it. Infrastructure recovery, container rollback and database migration recovery are distinct. A failed migration cannot be repaired by assuming an old image understands new data. The [portable hosting guide](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/skills/yolo/references/app-hosting.md) and its linked operations define the procedures; local [publisher fixtures](https://github.com/normzhou/yolo-dev/blob/8075b0c13021334413f01e2a18904b04c3f629a6/hosting/OPERATIONS.md) record verification scope; live reboot, recovery, streaming and access acceptance remain pending owner setup and #127–#129.

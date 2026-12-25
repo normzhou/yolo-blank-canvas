@@ -1,5 +1,6 @@
 import { libraryAssets } from '../library-assets.mjs';
 import { text } from './contract.js';
+import { accountProfile } from './profile.mjs';
 export const MANAGED_API = 'yolo-managed-feedback-v1';
 export const managedRoute = (path, method) => (method === 'GET' && /^\/yolo\/api\/v1\/(?:session|requests(?:\/[0-9a-f-]{36})?|tracking\/(?:requests\/[0-9a-f-]{36}|work(?:\/page\/[0-9a-f-]{36})?)|worker\/(?:session|requests(?:\/[0-9a-f-]{36}(?:\/responses\/[0-9a-f-]{36})?)?|tracking\/(?:requests\/[0-9a-f-]{36}|receipts\/[0-9a-f-]{36}|work(?:\/(?:[0-9a-f-]{36}|page\/[0-9a-f-]{36}))?)))$/.test(path)) ||
     (method === 'POST' && /^\/yolo\/api\/v1\/(?:requests(?:\/[0-9a-f-]{36}\/replies)?|worker\/(?:requests\/[0-9a-f-]{36}\/responses|tracking\/(?:work|requests)))$/.test(path));
@@ -58,7 +59,7 @@ export function createManagedWorkBridge(config) {
             const origin = request.headers.get('Origin'), worker = url.pathname.startsWith('/yolo/api/v1/worker/');
             if ((origin && origin !== env.PUBLIC_ORIGIN) || (!worker && request.method === 'POST' && !origin))
                 return managedJSON('Invalid feedback origin', 403);
-            let principal = null, workRead = false;
+            let principal = null, workRead = false, viewer;
             if (!worker) {
                 const p = context.principal;
                 if (!p)
@@ -73,8 +74,9 @@ export function createManagedWorkBridge(config) {
                     return managedJSON('Feedback authorization is unavailable', 503);
                 }
                 principal = { issuer: p.issuer, subject: p.subject, emailVerified: true };
+                viewer = accountProfile({ ...context.profile, email: p.email });
                 try {
-                    workRead = !!config.authorizeWork && await config.authorizeWork(principal) === true;
+                    workRead = !!config.authorizeWork && await config.authorizeWork(p) === true;
                 }
                 catch {
                     return managedJSON('Work authorization is unavailable', 503);
@@ -98,7 +100,10 @@ export function createManagedWorkBridge(config) {
                     return managedJSON('Managed feedback is unavailable', 503);
                 if (!response.headers.get('Content-Type')?.startsWith('application/json'))
                     return managedJSON('Managed feedback is unavailable', 503);
-                const result = await boundedText(response.body, 1024 * 1024);
+                let result = await boundedText(response.body, 1024 * 1024);
+                // Presentation stays in the app: never send names, email or photos to the publisher.
+                if (!worker && url.pathname === '/yolo/api/v1/session' && response.ok && viewer)
+                    result = JSON.stringify({ ...JSON.parse(result), viewer });
                 const measured = response.headers.get('Server-Timing');
                 const timing = measured && measured.length <= 1024 && /^[a-z_]+;dur=[0-9.]+(?:, [a-z_]+;dur=[0-9.]+)*$/.test(measured) ? measured : null;
                 const cache = response.headers.get('X-Yolo-Cache');

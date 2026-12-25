@@ -13,6 +13,7 @@ interface Config {
 }
 interface Context {
     principal?: Principal | null;
+    profile?: unknown;
     signal?: AbortSignal;
     workRead?: boolean;
 }

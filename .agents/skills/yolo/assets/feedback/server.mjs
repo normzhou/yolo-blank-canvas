@@ -1,5 +1,6 @@
 import {boundedCache,conditionalReads,timings} from './read-cache.mjs';
 import { forms } from './forms.mjs';
+import {accountProfile} from './src/profile.mjs';
 import { assets } from './ui-assets.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -128,7 +129,10 @@ export function createFeedbackBridge({ repository, responders, authorize }) {
           if ([401,403,404,422].includes(error.status)) await stmt(`UPDATE ${table} SET phase='rejected' WHERE id=? AND owner=? AND phase='writing'`, row.id, owner).run();
         }
       }
-      if (path === '/feedback/api/session' && request.method === 'GET') return respondJSON({ owner, forms });
+      if (path === '/feedback/api/session' && request.method === 'GET') {
+        const viewer=accountProfile({...context.profile,email:p.email});
+        return respondJSON({owner,forms,...(viewer?{viewer}:{})});
+      }
       if (path === '/feedback/api/requests' && request.method === 'GET') {
         const rows = (await stmt('SELECT id,title,payload,phase,created,issue FROM yolo_feedback_requests WHERE owner=? ORDER BY created DESC LIMIT 100', owner).all()).results;
         const numbers=[...new Set(rows.filter(r=>r.phase==='sent'&&Number.isSafeInteger(r.issue)&&r.issue>0&&r.issue<=2147483647).map(r=>r.issue))];

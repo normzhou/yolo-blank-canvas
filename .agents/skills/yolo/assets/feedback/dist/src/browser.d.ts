@@ -17,7 +17,7 @@ export interface MountOptions {
 /** Mount only in the supplied root. No API access or write occurs before open(). */
 export declare function mountFeedback(root: HTMLElement, options: MountOptions): {
     open(next?: {
-        view?: 'new' | 'requests' | 'thread';
+        view?: 'new' | 'requests' | 'thread' | 'work';
         template?: string;
         requestId?: string;
         context?: {
@@ -30,7 +30,7 @@ export declare function mountFeedback(root: HTMLElement, options: MountOptions):
 /** A complete opt-in launcher. Existing app identity/bridge permissions still apply. */
 export declare function mountFeedbackLauncher(root: HTMLElement, options: MountOptions): {
     open(next?: {
-        view?: 'new' | 'requests' | 'thread';
+        view?: 'new' | 'requests' | 'thread' | 'work';
         template?: string;
         requestId?: string;
         context?: {

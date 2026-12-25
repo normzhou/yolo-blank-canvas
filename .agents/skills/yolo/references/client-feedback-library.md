@@ -87,8 +87,8 @@ const bridge = createWorkBridge({
   authorize: principal => appPermissions.canSendFeedback(principal),
   worker: {subject: workerGrant.subject, expiresAt: workerGrant.expiresAt}
 });
-export default createClientApp(async (request, env, principal, signal) => {
-  const response = await bridge.fetch(request, env, {principal, signal});
+export default createClientApp(async (request, env, principal, signal, context) => {
+  const response = await bridge.fetch(request, env, {principal, profile:context.profile, signal});
   return response ?? existingApp(request, env, {principal, signal});
 });
 ```
@@ -212,8 +212,9 @@ requires deliberate review before a new operation. Missing records, search lag,
 transport failure or restored old state do not prove a write never occurred. Preserve
 IDs and exact text; do not reset the ledger or change IDs to force a retry. HTTP APIs
 can also be called without this helper; apply the same identity, IDs and recovery rules.
-The optional [tracking foundation](feedback-tracking.md) adds explicitly granted
-coverage/safe-work annotations and projection reads. Without that profile the mapped
+The optional [tracking profile](feedback-tracking.md) adds explicitly granted
+coverage/safe-work annotations, projection reads, and capability-gated My
+requests/Work browser views. Without that profile the mapped
 feedback read/respond scope stays unchanged. Existing Git/PR/CI/release tools remain
 available within their grants; no generic GitHub proxy is implied.
 
@@ -255,3 +256,14 @@ release procedures, repair or roll back the client bridge and reconcile its ledg
 before returning to normal use. The direct route grants no new credentials/rights,
 never assumes a missing receipt means no effect, and must remain usable without a
 bridge executable, token issuer or automatic runner.
+
+### Signed-in account presentation
+
+The current shared panel uses optional `session.viewer` for name/photo with email
+fallback. A trusted app adapter can pass `{principal:state.identity,
+profile:state.profile}` to its local or managed bridge; the verified principal's
+email supplies the final fallback. The managed adapter attaches this presentation
+to the existing own-session response locally and does not forward it to the
+publisher. For Google profile opt-in/migration, use [client identity](client-identity.md#optional-account-display).
+Older servers can omit viewer data; a hosted UI update cannot activate missing
+profile sharing. Names/photos never replace authorization or become issue content.

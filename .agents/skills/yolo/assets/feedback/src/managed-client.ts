@@ -1,5 +1,6 @@
 import { libraryAssets } from '../library-assets.mjs';
 import { text, type Principal } from './contract.js';
+import {accountProfile} from './profile.mjs';
 export const MANAGED_API = 'yolo-managed-feedback-v1';
 export const managedRoute = (path: string, method: string) =>
   (method === 'GET' && /^\/yolo\/api\/v1\/(?:session|requests(?:\/[0-9a-f-]{36})?|tracking\/(?:requests\/[0-9a-f-]{36}|work(?:\/page\/[0-9a-f-]{36})?)|worker\/(?:session|requests(?:\/[0-9a-f-]{36}(?:\/responses\/[0-9a-f-]{36})?)?|tracking\/(?:requests\/[0-9a-f-]{36}|receipts\/[0-9a-f-]{36}|work(?:\/(?:[0-9a-f-]{36}|page\/[0-9a-f-]{36}))?)))$/.test(path)) ||
@@ -20,7 +21,7 @@ export interface ManagedClientEnvironment { MANAGED_FEEDBACK_TOKEN: string; PUBL
 /** This adapter runs only inside the client's verified identity/transport wrapper. */
 export function createManagedWorkBridge(config: {appId: string; serviceOrigin: string; authorize: (p: Principal) => boolean | Promise<boolean>; authorizeWork?: (p: Principal) => boolean | Promise<boolean>}) {
   if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(config.appId) || !httpsOrigin(config.serviceOrigin) || typeof config.authorize !== 'function' || config.authorizeWork!==undefined&&typeof config.authorizeWork!=='function') throw new Error('Invalid managed feedback configuration');
-  return {async fetch(request: Request, env: ManagedClientEnvironment, context: {principal?: Principal | null; signal?: AbortSignal} = {}): Promise<Response | null> {
+  return {async fetch(request: Request, env: ManagedClientEnvironment, context: {principal?: Principal | null; profile?: unknown; signal?: AbortSignal} = {}): Promise<Response | null> {
     const url = new URL(request.url), asset = libraryAssets[url.pathname];
     if (asset && request.method === 'GET') return new Response(asset.body,{headers:{'Content-Type':asset.type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
     if (!url.pathname.startsWith('/yolo/api/v1')) return null;
@@ -28,7 +29,7 @@ export function createManagedWorkBridge(config: {appId: string; serviceOrigin: s
     if (!httpsOrigin(env.PUBLIC_ORIGIN) || url.origin !== env.PUBLIC_ORIGIN) return managedJSON('Invalid feedback origin',403);
     const origin = request.headers.get('Origin'), worker = url.pathname.startsWith('/yolo/api/v1/worker/');
     if ((origin && origin !== env.PUBLIC_ORIGIN) || (!worker && request.method === 'POST' && !origin)) return managedJSON('Invalid feedback origin',403);
-    let principal: Principal | null = null, workRead=false;
+    let principal: Principal | null = null, workRead=false, viewer: ReturnType<typeof accountProfile>;
     if (!worker) {
       const p = context.principal;
       if (!p) return managedJSON('Sign in to share feedback.',403,'login_required');
@@ -36,7 +37,8 @@ export function createManagedWorkBridge(config: {appId: string; serviceOrigin: s
       try {if (await config.authorize(p) !== true)return managedJSON('Feedback is unavailable for this account.',403,'feedback_forbidden');}
       catch {return managedJSON('Feedback authorization is unavailable',503);}
       principal = {issuer:p.issuer,subject:p.subject,emailVerified:true};
-      try {workRead=!!config.authorizeWork&&await config.authorizeWork(principal)===true;}
+      viewer=accountProfile({...context.profile as object,email:p.email});
+      try {workRead=!!config.authorizeWork&&await config.authorizeWork(p)===true;}
       catch {return managedJSON('Work authorization is unavailable',503);}
     }
     if (!/^[A-Za-z0-9_-]{32,256}$/.test(env.MANAGED_FEEDBACK_TOKEN ?? '')) return managedJSON('Managed feedback is not configured',503);
@@ -50,7 +52,9 @@ export function createManagedWorkBridge(config: {appId: string; serviceOrigin: s
       if (!worker && response.status === 401) return managedJSON('The app feedback connection needs maintainer attention. Keep your draft.',503);
       if (response.status < 200 || response.status >= 600 || response.status >= 300 && response.status < 400) return managedJSON('Managed feedback is unavailable',503);
       if (!response.headers.get('Content-Type')?.startsWith('application/json')) return managedJSON('Managed feedback is unavailable',503);
-      const result = await boundedText(response.body,1024*1024);
+      let result = await boundedText(response.body,1024*1024);
+      // Presentation stays in the app: never send names, email or photos to the publisher.
+      if (!worker && url.pathname === '/yolo/api/v1/session' && response.ok && viewer) result=JSON.stringify({...JSON.parse(result),viewer});
       const measured=response.headers.get('Server-Timing');
       const timing=measured&&measured.length<=1024&&/^[a-z_]+;dur=[0-9.]+(?:, [a-z_]+;dur=[0-9.]+)*$/.test(measured)?measured:null;
       const cache=response.headers.get('X-Yolo-Cache');
