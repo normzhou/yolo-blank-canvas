@@ -10,6 +10,7 @@ export default {async fetch(request,env){
  if(url.pathname==='/api/auth/jwks')return Response.json({keys:[JSON.parse(env.FIXTURE_PUBLIC_KEY)]});
  if(url.pathname==='/api/auth/oauth2/token'){
   const params=new URLSearchParams(await request.text());
+  if(current.delayMs)await new Promise(resolve=>setTimeout(resolve,current.delayMs));
   if(params.get('client_id')!=='yolo-demo'||params.get('grant_type')!=='authorization_code'||params.get('redirect_uri')!=='https://demo.yolo-dev.ai/auth/yolo/callback'||!params.get('code_verifier'))return new Response('Invalid test exchange',{status:400});
   const now=Math.floor(Date.now()/1000),body=enc({iss:'https://login.yolo-dev.ai',aud:'yolo-demo',sub:'fixture-subject',email:'fixture@example.invalid',email_verified:true,
     iat:now,exp:now+180,nonce:current.badNonce?'wrong-nonce':current.nonce}),header=enc({alg:'RS256',kid:'fixture-key',typ:'JWT'});

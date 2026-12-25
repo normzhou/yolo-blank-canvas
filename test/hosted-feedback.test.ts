@@ -309,4 +309,75 @@ describe('Hosted v1 shared feedback integration (#290, #294, #296)', () => {
     expect(getPendingPasskeyHandoff()).toBeNull();
     expect(generatePasskeyHandoffToken()).toMatch(/^[A-Za-z0-9_-]{43}$/);
   });
+
+  it('ships v0.1.0-alpha.63 Cloudflare managed-feedback & sliding 7d/30d client-identity sessions (#453)', async () => {
+    const { LIBRARY_VERSION } = await import('../hosting/cloudflare/yolo-feedback/src/version.js');
+    expect(LIBRARY_VERSION).toBe('0.1.0-alpha.63');
+
+    const { hash, identify } = await import('../hosting/cloudflare/identity-client.mjs');
+    const { NetplayHub } = await import('../hosting/cloudflare/worker.mjs');
+
+    const hub = new NetplayHub(null, null);
+    const token = 'A'.repeat(43);
+    const tokenHash = await hash(token);
+    const now = Date.now();
+    const issued = now - 3 * 60 * 60 * 1000; // 3 hours ago
+    const oldExpires = issued + 7 * 24 * 60 * 60 * 1000; // 3h behind sliding 7d window (>= 1h refresh threshold)
+
+    await hub.executeIdentityStatements([
+      {
+        sql: 'INSERT INTO app_session(handle_hash,app,subject,email,issued,expires) VALUES(?,?,?,?,?,?)',
+        params: [tokenHash, 'demo', 'sub-453', 'user@example.com', issued, oldExpires],
+      },
+    ]);
+
+    const exec = async (statements: Array<{ sql: string; params: unknown[] }>) => {
+      const r = await hub.fetch(
+        new Request('https://internal/__internal/identity-db', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ statements }),
+        }),
+      );
+      const j = (await r.json()) as { results: unknown[] };
+      return j.results;
+    };
+    const APP_DB = {
+      prepare(sql: string) {
+        return {
+          bind(...params: unknown[]) {
+            return {
+              sql,
+              params,
+              async first() {
+                return (await exec([{ sql, params }]))[0] ?? null;
+              },
+              async run() {
+                return (await exec([{ sql, params }]))[0] ?? { success: true, meta: { changes: 0 } };
+              },
+            };
+          },
+        };
+      },
+      async batch(stmts: Array<{ sql: string; params: unknown[] }>) {
+        return exec(stmts.map((s) => ({ sql: s.sql, params: s.params || [] })));
+      },
+    };
+
+    const result = await identify(
+      new Request('https://demo.yolo-dev.ai/auth/yolo/session', {
+        headers: { cookie: `__Host-yolo-demo-session=${token}` },
+      }),
+      {
+        PUBLIC_ORIGIN: 'https://demo.yolo-dev.ai',
+        CLIENT_IDENTITY_ENABLED: 'true',
+        APP_DB,
+      },
+    );
+    expect(result.response?.status).toBe(200);
+    const data = (await result.response!.json()) as { identity: { subject: string }; expires: number };
+    expect(data.identity.subject).toBe('sub-453');
+    expect(data.expires).toBeGreaterThan(oldExpires);
+    expect(result.response!.headers.get('set-cookie')).toContain(`__Host-yolo-demo-session=${token}`);
+  });
 });
